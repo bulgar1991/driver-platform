@@ -1,5 +1,21 @@
+:host {
+  @apply block;
+  container-type: inline-size;
+}
+
 .booking-detail {
   @apply flex flex-col gap-5 text-sm text-ivory;
+
+  // A wide side panel: the sections side by side, header and buttons across.
+  @container (min-width: 46rem) {
+    @apply grid grid-cols-2 items-start gap-x-8;
+
+    > header,
+    > footer,
+    > .alert {
+      @apply col-span-2;
+    }
+  }
 
   &__header {
     @apply flex flex-wrap items-center gap-3;

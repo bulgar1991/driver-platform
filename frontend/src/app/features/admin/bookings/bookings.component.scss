@@ -78,10 +78,6 @@
   }
 }
 
-::ng-deep .bookings__drawer {
-  @apply w-full max-w-lg;
-}
-
 .bookings__date-input {
   @apply cursor-pointer;
 }

@@ -222,7 +222,7 @@
 
 <p-drawer
   position="right"
-  styleClass="cust-drawer"
+  [styleClass]="rideId() ? 'cust-drawer booking-drawer' : 'cust-drawer'"
   [visible]="openId() !== null"
   (visibleChange)="$event || close()"
   [header]="detail() ? detail()!.firstName + ' ' + detail()!.lastName : ''">

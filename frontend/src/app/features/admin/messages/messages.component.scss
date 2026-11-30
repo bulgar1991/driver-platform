@@ -225,8 +225,3 @@
     }
   }
 }
-
-// PrimeNG sets 20rem on a right drawer; a booking needs more room.
-::ng-deep .p-drawer.msg-drawer {
-  width: min(44rem, 100vw) !important;
-}

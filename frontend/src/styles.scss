@@ -10,3 +10,9 @@
 
 // CDK overlay (dropdown panels above the page). Above the fixed header (z-40) and Leaflet maps.
 @include cdk.overlay();
+
+// The booking side panel (Bookings, Calendar, Search, Messages, Customers, Statements): wide enough
+// for its sections in two columns; PrimeNG's own right drawer is only 20rem.
+.p-drawer.p-drawer.booking-drawer {
+  width: min(64rem, 100vw) !important;
+}
