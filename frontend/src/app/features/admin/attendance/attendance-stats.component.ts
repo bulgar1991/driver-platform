@@ -20,7 +20,7 @@ import {
   DriverContractType,
 } from '@/core/models'
 import { AttendanceService } from '@/core/services/attendance.service'
-import { downloadCsv } from '@/core/utils/csv'
+import { downloadXlsx } from '@/core/utils/xlsx'
 import { todayInOffice } from '@/core/utils/local-time'
 import { problemMessage } from '@/core/utils/problem'
 import { ButtonComponent } from '@/shared/components/button/button.component'
@@ -33,6 +33,7 @@ import {
   formatMinutes,
   shortTime,
 } from './attendance-utils'
+import { DatePickerDirective } from '@/shared/components/date-picker'
 
 /** The API allows at most this many days at once. */
 const MAX_DAYS = 400
@@ -55,6 +56,7 @@ interface Total {
 @Component({
   selector: 'app-attendance-stats',
   imports: [
+    DatePickerDirective,
     DatePipe,
     RouterLink,
     MatFormField,
@@ -186,7 +188,7 @@ export class AttendanceStatsComponent implements OnInit {
       r.minutes === null ? this.wholeDay : formatMinutes(r.minutes),
       r.entry.notes ?? '',
     ])
-    downloadCsv(`attendance-statistics-${this.from()}-${this.to()}.csv`, [
+    downloadXlsx(`attendance-statistics-${this.from()}-${this.to()}.xlsx`, [
       header,
       ...rows,
     ])

@@ -63,6 +63,11 @@ public sealed class BookingAdminService(IAppDbContext db, IReviewService reviews
         {
             bookings = bookings.Where(b => b.Status == BookingStatus.New && b.AssignmentId == null);
         }
+        if (query.Upcoming)
+        {
+            var now = clock.GetUtcNow();
+            bookings = bookings.Where(b => b.PickupAt >= now);
+        }
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
             var term = query.Search.Trim().ToLower();

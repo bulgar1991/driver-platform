@@ -23,7 +23,7 @@ import {
 } from '@/core/models'
 import { AttendanceService } from '@/core/services/attendance.service'
 import { AuthService } from '@/core/services/auth.service'
-import { downloadCsv } from '@/core/utils/csv'
+import { downloadXlsx } from '@/core/utils/xlsx'
 import { todayInOffice } from '@/core/utils/local-time'
 import { problemMessage } from '@/core/utils/problem'
 import {
@@ -42,6 +42,7 @@ import {
   monthOf,
   shortTime,
 } from './attendance-utils'
+import { DatePickerDirective } from '@/shared/components/date-picker'
 
 /** Longest period the grid shows at once. */
 const MAX_DAYS = 62
@@ -60,6 +61,7 @@ interface CellEdit {
 @Component({
   selector: 'app-attendance',
   imports: [
+    DatePickerDirective,
     DatePipe,
     ReactiveFormsModule,
     RouterLink,
@@ -295,7 +297,7 @@ export class AttendanceComponent implements OnInit {
     }
   }
 
-  /** CSV of the grid as shown: codes per day, and the available count. */
+  /** Excel file of the grid as shown: codes per day, and the available count. */
   protected export(): void {
     const days = this.days()
     const header = [$localize`Surname`, $localize`Name`, ...days]
@@ -314,7 +316,7 @@ export class AttendanceComponent implements OnInit {
       }),
     ])
     const total = [$localize`Available`, '', ...this.available().map(String)]
-    downloadCsv(`attendance-${this.from()}-${this.to()}.csv`, [
+    downloadXlsx(`attendance-${this.from()}-${this.to()}.xlsx`, [
       header,
       ...rows,
       total,

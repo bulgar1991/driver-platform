@@ -80,6 +80,7 @@ import {
 import { MoneyPipe } from '@/shared/pipes/money.pipe'
 import { AddressInputComponent } from '@/features/booking/components/address-input/address-input.component'
 import { ADMIN_TEXT } from '@/features/admin/admin-texts'
+import { DatePickerDirective } from '@/shared/components/date-picker'
 
 /** The methods offered here, in the order of the list; PayPal is only chosen on Stripe's page. */
 const METHODS: PaymentMethod[] = [
@@ -101,6 +102,7 @@ const METHODS: PaymentMethod[] = [
 @Component({
   selector: 'app-new-booking',
   imports: [
+    DatePickerDirective,
     ReactiveFormsModule,
     RouterLink,
     MatFormField,

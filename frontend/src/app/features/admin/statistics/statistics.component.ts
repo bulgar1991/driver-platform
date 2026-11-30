@@ -20,12 +20,13 @@ import {
 } from '@/core/models'
 import { AdminStatisticsService } from '@/core/services/admin-statistics.service'
 import { CUSTOM_CLASS_NAMES } from '@/core/services/vehicle-class.service'
-import { downloadCsv } from '@/core/utils/csv'
+import { downloadXlsx } from '@/core/utils/xlsx'
 import { todayInOffice } from '@/core/utils/local-time'
 import { problemMessage } from '@/core/utils/problem'
 import { ButtonComponent } from '@/shared/components/button/button.component'
 import { IconComponent } from '@/shared/components/icon/icon.component'
 import { addDays, mondayOf } from '@/features/admin/calendar/calendar-layout'
+import { DatePickerDirective } from '@/shared/components/date-picker'
 
 type Metric = 'revenue' | 'rides'
 
@@ -70,6 +71,7 @@ function monthRange(today: string, offset: number) {
 @Component({
   selector: 'app-statistics',
   imports: [
+    DatePickerDirective,
     DatePipe,
     DecimalPipe,
     PercentPipe,
@@ -379,7 +381,7 @@ export class StatisticsComponent implements OnInit {
       [$localize`Channel`, $localize`Rides`, $localize`Revenue`],
       ...d.channels.map(s => [this.channelLabel(s), s.rides, s.revenue]),
     ]
-    downloadCsv(`statistics-${d.from}-${d.to}.csv`, rows)
+    downloadXlsx(`statistics-${d.from}-${d.to}.xlsx`, rows)
   }
 
   private load(): void {

@@ -3,7 +3,10 @@ using System.Net.Http.Json;
 using DriverPlatform.Application.Dispatch;
 using DriverPlatform.Application.Geo;
 using DriverPlatform.Domain.Enums;
+using DriverPlatform.Infrastructure.Persistence;
 using DriverPlatform.Tests.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DriverPlatform.Tests.Dispatch;
 
@@ -92,6 +95,29 @@ public sealed class DispatchApiTests
 
         Assert.Equal(1, Assert.Single(days).Count);
         Assert.Equal(HttpStatusCode.BadRequest, tooLong.StatusCode);
+    }
+
+    [Fact]
+    public async Task Rides_to_assign_leave_out_those_whose_pickup_has_passed()
+    {
+        using var factory = new ApiFactory();
+        var staff = await factory.CreateDispatcherClientAsync();
+        var client = factory.CreateClient();
+        var future = await client.BookAndPayAsync();
+        var past = await client.BookAndPayAsync();
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var booking = await db.Bookings.SingleAsync(b => b.Reference == past.Reference);
+            booking.PickupAt = DateTimeOffset.UtcNow.AddHours(-1);
+            await db.SaveChangesAsync();
+        }
+
+        var all = await staff.GetFromJsonAsync<PagedResult<BookingListItem>>("/api/admin/bookings?unassigned=true", TestData.Json);
+        var upcoming = await staff.GetFromJsonAsync<PagedResult<BookingListItem>>("/api/admin/bookings?unassigned=true&upcoming=true", TestData.Json);
+
+        Assert.Equal(2, all!.Total);
+        Assert.Equal(future.Reference, Assert.Single(upcoming!.Items).Reference);
     }
 
     [Fact]

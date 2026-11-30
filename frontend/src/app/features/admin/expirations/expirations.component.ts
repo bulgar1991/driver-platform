@@ -21,7 +21,7 @@ import {
 } from '@/core/models'
 import { AdminExpirationsService } from '@/core/services/admin-expirations.service'
 import { ToastService } from '@/core/services/toast.service'
-import { downloadCsv } from '@/core/utils/csv'
+import { downloadXlsx } from '@/core/utils/xlsx'
 import { todayInOffice } from '@/core/utils/local-time'
 import { problemMessage } from '@/core/utils/problem'
 import { ButtonComponent } from '@/shared/components/button/button.component'
@@ -32,6 +32,7 @@ import {
 import { IconComponent } from '@/shared/components/icon/icon.component'
 import { ADMIN_TEXT } from '@/features/admin/admin-texts'
 import { DOCUMENT_LABEL } from '@/features/admin/staff-labels'
+import { DatePickerDirective } from '@/shared/components/date-picker'
 
 /** Which deadlines the cards at the top narrow the list to. */
 type Focus = 'all' | 'expired' | 'week' | 'soon'
@@ -60,6 +61,7 @@ interface Step {
 @Component({
   selector: 'app-expirations',
   imports: [
+    DatePickerDirective,
     DatePipe,
     DecimalPipe,
     ReactiveFormsModule,
@@ -393,7 +395,7 @@ export class ExpirationsComponent implements OnInit {
       i.ownerDetail ?? '',
       i.reference ?? '',
     ])
-    downloadCsv(`expirations-${this.today}.csv`, [header, ...rows])
+    downloadXlsx(`expirations-${this.today}.xlsx`, [header, ...rows])
   }
 
   private inWeek(item: ExpirationItem): boolean {

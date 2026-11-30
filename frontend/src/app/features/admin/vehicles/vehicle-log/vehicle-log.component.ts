@@ -13,7 +13,7 @@ import { MatError, MatFormField, MatLabel } from '@angular/material/form-field'
 import { MatInput } from '@angular/material/input'
 import { MatOption, MatSelect } from '@angular/material/select'
 import { finalize, Observable } from 'rxjs'
-import { downloadCsv } from '@/core/utils/csv'
+import { downloadXlsx } from '@/core/utils/xlsx'
 import { Driver, Vehicle, VehicleExpiration, VehicleLog } from '@/core/models'
 import { AdminFleetService } from '@/core/services/admin-fleet.service'
 import { SITE_CURRENCY } from '@/core/currency'
@@ -22,11 +22,13 @@ import { problemMessage } from '@/core/utils/problem'
 import { ButtonComponent } from '@/shared/components/button/button.component'
 import { IconComponent } from '@/shared/components/icon/icon.component'
 import { ADMIN_TEXT } from '@/features/admin/admin-texts'
+import { DatePickerDirective } from '@/shared/components/date-picker'
 
 /** Under the vehicle list: the selected car's deadlines, and its refuellings with mileage and consumption. */
 @Component({
   selector: 'app-vehicle-log',
   imports: [
+    DatePickerDirective,
     DatePipe,
     DecimalPipe,
     ReactiveFormsModule,
@@ -212,7 +214,7 @@ export class VehicleLogComponent {
     this.run(this.api.deleteRefuel(this.vehicle().id, id))
   }
 
-  /** CSV for a spreadsheet: one line per refuelling of the period. */
+  /** Excel file for a spreadsheet: one line per refuelling of the period. */
   protected exportRefuels(): void {
     const log = this.log()
     if (!log) {
@@ -234,8 +236,8 @@ export class VehicleLogComponent {
       r.station ?? '',
       r.driverName ?? '',
     ])
-    downloadCsv(
-      `refuels-${this.vehicle().plateNumber}-${this.from()}-${this.to()}.csv`,
+    downloadXlsx(
+      `refuels-${this.vehicle().plateNumber}-${this.from()}-${this.to()}.xlsx`,
       [header, ...rows]
     )
   }

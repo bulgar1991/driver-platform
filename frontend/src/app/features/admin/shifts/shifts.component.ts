@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common'
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   effect,
   inject,
@@ -34,11 +35,18 @@ import {
 import { ShiftEditorComponent } from './shift-editor/shift-editor.component'
 import { SHIFT_STATUS_LABEL } from '@/core/utils/status-labels'
 import { ADMIN_TEXT } from '@/features/admin/admin-texts'
+import { DatePickerDirective } from '@/shared/components/date-picker'
 
-/** One day of dispatch: the rides still to assign on the left, the shifts on the right. */
+type ShiftsView = 'month' | 'day'
+
+/**
+ * Dispatch: the rides still to assign on the left (only new, unassigned and not yet past), the
+ * shifts on the right. Opens on the whole current month; a day can be opened on its own.
+ */
 @Component({
   selector: 'app-shifts',
   imports: [
+    DatePickerDirective,
     MatFormField,
     MatInput,
     DialogComponent,
@@ -63,8 +71,10 @@ export class ShiftsComponent {
       $localize`New shift with ${reference}:reference:`,
   }
 
-  /** Query params: the day, and bookings ticked on the Bookings page. */
+  /** Query params: the view, the day or month, and bookings ticked on the Bookings page. */
+  readonly view = input<string | undefined>(undefined)
   readonly date = input<string | undefined>(undefined)
+  readonly month = input<string | undefined>(undefined)
   readonly bookings = input<string | undefined>(undefined)
 
   private readonly toast = inject(ToastService)
@@ -73,7 +83,21 @@ export class ShiftsComponent {
   private readonly destroyRef = inject(DestroyRef)
   private refresh?: Subscription
 
+  protected readonly mode = signal<ShiftsView>('month')
   protected readonly day = signal(todayInOffice())
+  protected readonly monthShown = signal(todayInOffice().slice(0, 7))
+  /** First and last day loaded. */
+  protected readonly range = computed(() => {
+    if (this.mode() === 'day') {
+      return { from: this.day(), to: this.day() }
+    }
+    const [y, m] = this.monthShown().split('-').map(Number)
+    const last = new Date(Date.UTC(y, m, 0)).getUTCDate()
+    return {
+      from: `${this.monthShown()}-01`,
+      to: `${this.monthShown()}-${String(last).padStart(2, '0')}`,
+    }
+  })
   protected readonly shifts = signal<Shift[]>([])
   protected readonly unassigned = signal<BookingListItem[]>([])
   protected readonly loading = signal(true)
@@ -88,13 +112,53 @@ export class ShiftsComponent {
   protected readonly editing = signal<Shift | null>(null)
   protected readonly preselected = signal<string[]>([])
 
+  /** The month's shifts by day, only days that have some. */
+  protected readonly shiftDays = computed(() => {
+    const byDay = new Map<string, Shift[]>()
+    for (const s of [...this.shifts()].sort((a, b) =>
+      a.startsAt.localeCompare(b.startsAt)
+    )) {
+      byDay.set(s.shiftDate, [...(byDay.get(s.shiftDate) ?? []), s])
+    }
+    return [...byDay.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([date, shifts]) => ({ date, shifts }))
+  })
+
+
+  /** A shift is one day: the editor offers the rides of that day only. */
+  protected readonly candidates = computed(() => {
+    const day =
+      this.editing()?.shiftDate ??
+      this.unassigned()
+        .find(b => b.id === this.preselected()[0])
+        ?.pickupAt.slice(0, 10)
+    return day
+      ? this.unassigned().filter(b => b.pickupAt.startsWith(day))
+      : this.unassigned()
+  })
+
   constructor() {
     effect(() => {
+      const view = this.view()
       const date = this.date()
+      const month = this.month()
       const bookings = this.bookings()
       untracked(() => {
-        if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        const validDay = !!date && /^\d{4}-\d{2}-\d{2}$/.test(date)
+        if (validDay) {
           this.day.set(date)
+        }
+        // A link to a day (from Bookings, the calendar…) opens that day; the menu opens the month.
+        this.mode.set(
+          view === 'day' || (validDay && view !== 'month') ? 'day' : 'month'
+        )
+        if (month && /^\d{4}-\d{2}$/.test(month)) {
+          this.monthShown.set(month)
+        } else if (validDay) {
+          this.monthShown.set(date.slice(0, 7))
+        } else {
+          this.monthShown.set(todayInOffice().slice(0, 7))
         }
         if (bookings) {
           this.preselected.set(bookings.split(',').filter(Boolean))
@@ -108,8 +172,42 @@ export class ShiftsComponent {
 
   protected changeDay(value: string): void {
     if (value) {
-      void this.router.navigate([], { queryParams: { date: value } })
+      void this.router.navigate([], {
+        queryParams: { view: 'day', date: value },
+      })
     }
+  }
+
+  protected changeMonth(value: string): void {
+    if (/^\d{4}-\d{2}$/.test(value)) {
+      void this.router.navigate([], {
+        queryParams: { view: 'month', month: value },
+      })
+    }
+  }
+
+  protected shiftMonth(step: number): void {
+    const [y, m] = this.monthShown().split('-').map(Number)
+    this.changeMonth(
+      new Date(Date.UTC(y, m - 1 + step, 1)).toISOString().slice(0, 7)
+    )
+  }
+
+  protected setMode(mode: ShiftsView): void {
+    if (mode === 'day') {
+      const today = todayInOffice()
+      this.changeDay(
+        today.startsWith(this.monthShown()) ? today : `${this.monthShown()}-01`
+      )
+    } else {
+      this.changeMonth(this.day().slice(0, 7))
+    }
+  }
+
+  private currentParams(): Record<string, string> {
+    return this.mode() === 'day'
+      ? { view: 'day', date: this.day() }
+      : { view: 'month', month: this.monthShown() }
   }
 
   protected shiftDay(days: number): void {
@@ -134,7 +232,7 @@ export class ShiftsComponent {
     this.editorOpen.set(false)
     // Drop the "bookings" query param so a reload does not reopen the editor.
     if (this.bookings()) {
-      void this.router.navigate([], { queryParams: { date: this.day() } })
+      void this.router.navigate([], { queryParams: this.currentParams() })
     }
   }
 
@@ -175,16 +273,17 @@ export class ShiftsComponent {
 
   private reload(): void {
     this.refresh?.unsubscribe()
-    const day = this.day()
+    const { from, to } = this.range()
     this.loading.set(true)
     this.refresh = poll(
       () =>
         combineLatest([
-          this.api.shifts(day, day),
+          this.api.shifts(from, to),
           this.api.bookings({
-            from: day,
-            to: day,
+            from,
+            to,
             unassigned: true,
+            upcoming: true,
             pageSize: 200,
           }),
         ]),

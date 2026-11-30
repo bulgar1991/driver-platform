@@ -7,31 +7,79 @@
       >
     </div>
     <div class="shifts__day">
-      <button
-        type="button"
-        class="shifts__nav"
-        i18n-aria-label
-        aria-label="Previous day"
-        (click)="shiftDay(-1)"
-        >‹</button
-      >
-      <mat-form-field class="shifts__date" subscriptSizing="dynamic">
-        <input
-          matInput
-          type="date"
+      <div class="shifts__modes" role="group" i18n-aria-label aria-label="View">
+        <button
+          type="button"
+          class="shifts__mode"
+          [class.shifts__mode--on]="mode() === 'month'"
+          [attr.aria-pressed]="mode() === 'month'"
+          (click)="setMode('month')"
+          ><ng-container i18n>Month</ng-container></button
+        >
+        <button
+          type="button"
+          class="shifts__mode"
+          [class.shifts__mode--on]="mode() === 'day'"
+          [attr.aria-pressed]="mode() === 'day'"
+          (click)="setMode('day')"
+          ><ng-container i18n>Day</ng-container></button
+        >
+      </div>
+      @if (mode() === 'month') {
+        <button
+          type="button"
+          class="shifts__nav"
           i18n-aria-label
-          aria-label="Day"
-          [ngModel]="day()"
-          (ngModelChange)="changeDay($event)" />
-      </mat-form-field>
-      <button
-        type="button"
-        class="shifts__nav"
-        i18n-aria-label
-        aria-label="Next day"
-        (click)="shiftDay(1)"
-        >›</button
-      >
+          aria-label="Previous month"
+          (click)="shiftMonth(-1)"
+          >‹</button
+        >
+        <mat-form-field class="shifts__date" subscriptSizing="dynamic">
+          <input
+            matInput
+            type="month"
+            required
+            i18n-aria-label
+            aria-label="Month"
+            [ngModel]="monthShown()"
+            (ngModelChange)="changeMonth($event)" />
+        </mat-form-field>
+        <button
+          type="button"
+          class="shifts__nav"
+          i18n-aria-label
+          aria-label="Next month"
+          (click)="shiftMonth(1)"
+          >›</button
+        >
+      } @else {
+        <button
+          type="button"
+          class="shifts__nav"
+          i18n-aria-label
+          aria-label="Previous day"
+          (click)="shiftDay(-1)"
+          >‹</button
+        >
+        <mat-form-field class="shifts__date" subscriptSizing="dynamic">
+          <input
+            matInput
+            type="date"
+            required
+            i18n-aria-label
+            aria-label="Day"
+            [ngModel]="day()"
+            (ngModelChange)="changeDay($event)" />
+        </mat-form-field>
+        <button
+          type="button"
+          class="shifts__nav"
+          i18n-aria-label
+          aria-label="Next day"
+          (click)="shiftDay(1)"
+          >›</button
+        >
+      }
       <button appButton size="sm" type="button" (click)="newShift()"
         ><app-icon name="plus" />&ngsp;<ng-container i18n
           >New shift</ng-container
@@ -65,7 +113,17 @@
         ></h2
       >
       <ul class="shifts__list">
-        @for (b of unassigned(); track b.id) {
+        @for (b of unassigned(); track b.id; let i = $index) {
+          @if (
+            mode() === 'month' &&
+            (i === 0 ||
+              unassigned()[i - 1].pickupAt.slice(0, 10) !==
+                b.pickupAt.slice(0, 10))
+          ) {
+            <li class="shifts__queue-day">{{
+              b.pickupAt | date: 'EEEE d MMMM'
+            }}</li>
+          }
           <li class="shifts__booking">
             <span class="shifts__time">{{ b.pickupAt | date: 'HH:mm' }}</span>
             <span class="shifts__text">
@@ -93,9 +151,15 @@
             @if (loading()) {
               <ng-container i18n>Loading…</ng-container>
             } @else {
-              <ng-container i18n
-                >Nothing left to assign on this day.</ng-container
-              >
+              @if (mode() === 'month') {
+                <ng-container i18n
+                  >Nothing left to assign in this month.</ng-container
+                >
+              } @else {
+                <ng-container i18n
+                  >Nothing left to assign on this day.</ng-container
+                >
+              }
             }
           </li>
         }
@@ -103,25 +167,64 @@
     </section>
 
     <section class="shifts__board">
-      <h2 class="shifts__title"
-        ><ng-container i18n
-          >{{ day() | date: 'EEEE d MMMM' }} ·
-          {{ shifts().length }} shifts</ng-container
-        ></h2
-      >
-      <div class="shifts__cards">
-        @for (s of shifts(); track s.id) {
-          <app-shift-card
-            [shift]="s"
-            [busy]="busyId() === s.id"
-            (edit)="editShift($event)"
-            (statusChange)="onStatusChange($event)" />
+      @if (mode() === 'month') {
+        <h2 class="shifts__title"
+          ><ng-container i18n
+            >{{ monthShown() + '-01' | date: 'MMMM y' }} ·
+            {{ shifts().length }} shifts</ng-container
+          ></h2
+        >
+        @for (g of shiftDays(); track g.date) {
+          <div class="shifts__group">
+            <button
+              type="button"
+              class="shifts__group-title"
+              i18n-title
+              title="Open this day"
+              (click)="changeDay(g.date)">
+              {{ g.date | date: 'EEEE d MMMM' }}
+              <span class="shifts__count">{{ g.shifts.length }}</span>
+            </button>
+            <div class="shifts__cards">
+              @for (s of g.shifts; track s.id) {
+                <app-shift-card
+                  [shift]="s"
+                  [busy]="busyId() === s.id"
+                  (edit)="editShift($event)"
+                  (statusChange)="onStatusChange($event)" />
+              }
+            </div>
+          </div>
         } @empty {
-          <p class="shifts__muted"
-            ><ng-container i18n>No shifts yet on this day.</ng-container></p
-          >
+          <p class="shifts__muted">
+            @if (loading()) {
+              <ng-container i18n>Loading…</ng-container>
+            } @else {
+              <ng-container i18n>No shifts in this month.</ng-container>
+            }
+          </p>
         }
-      </div>
+      } @else {
+        <h2 class="shifts__title"
+          ><ng-container i18n
+            >{{ day() | date: 'EEEE d MMMM' }} ·
+            {{ shifts().length }} shifts</ng-container
+          ></h2
+        >
+        <div class="shifts__cards">
+          @for (s of shifts(); track s.id) {
+            <app-shift-card
+              [shift]="s"
+              [busy]="busyId() === s.id"
+              (edit)="editShift($event)"
+              (statusChange)="onStatusChange($event)" />
+          } @empty {
+            <p class="shifts__muted"
+              ><ng-container i18n>No shifts yet on this day.</ng-container></p
+            >
+          }
+        </div>
+      }
     </section>
   </div>
 </div>
@@ -134,7 +237,7 @@
     @if (editorOpen()) {
       <app-shift-editor
         [shift]="editing()"
-        [candidates]="unassigned()"
+        [candidates]="candidates()"
         [preselected]="preselected()"
         (saved)="onSaved($event)"
         (closed)="closeEditor()" />

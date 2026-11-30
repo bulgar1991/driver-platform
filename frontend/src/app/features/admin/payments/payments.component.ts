@@ -26,12 +26,14 @@ import { ToastService } from '@/core/services/toast.service'
 import { PAYMENT_METHOD_LABEL } from '@/core/utils/status-labels'
 import { DialogService } from '@/shared/components/dialog/dialog.service'
 import { saveBlob } from '@/core/utils/download'
+import { saveCsvAsXlsx } from '@/core/utils/xlsx'
 import { todayInOffice } from '@/core/utils/local-time'
 import { problemMessage } from '@/core/utils/problem'
 import { ButtonComponent } from '@/shared/components/button/button.component'
 import { IconComponent } from '@/shared/components/icon/icon.component'
 import { MoneyPipe } from '@/shared/pipes/money.pipe'
 import { ADMIN_TEXT } from '@/features/admin/admin-texts'
+import { DatePickerDirective } from '@/shared/components/date-picker'
 
 const STATUSES: { value: PaymentStatus | null; label: string }[] = [
   { value: null, label: $localize`All` },
@@ -54,6 +56,7 @@ const STATUS_LABEL: Record<PaymentStatus, string> = {
 @Component({
   selector: 'app-payments',
   imports: [
+    DatePickerDirective,
     MatFormField,
     MatLabel,
     MatError,
@@ -208,7 +211,7 @@ export class PaymentsComponent implements OnInit {
   protected exportCsv(): void {
     const { from, to } = this.exportForm.getRawValue()
     this.api.export(from, to).subscribe({
-      next: blob => saveBlob(blob, `invoices-${from}-${to}.csv`),
+      next: blob => void saveCsvAsXlsx(blob, `invoices-${from}-${to}.xlsx`),
       error: err => this.notify(problemMessage(err), true),
     })
   }

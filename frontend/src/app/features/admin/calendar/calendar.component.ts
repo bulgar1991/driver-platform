@@ -28,7 +28,7 @@ import {
 import { AdminCalendarService } from '@/core/services/admin-calendar.service'
 import { AuthService } from '@/core/services/auth.service'
 import { ToastService } from '@/core/services/toast.service'
-import { downloadCsv } from '@/core/utils/csv'
+import { downloadXlsx } from '@/core/utils/xlsx'
 import { nowIn, OFFICE_TIME_ZONE, todayInOffice } from '@/core/utils/local-time'
 import { problemMessage } from '@/core/utils/problem'
 import {
@@ -516,7 +516,7 @@ export class CalendarComponent implements OnInit {
     this.load()
   }
 
-  /** CSV of the selection, or of everything shown when nothing is selected. */
+  /** Excel file of the selection, or of everything shown when nothing is selected. */
   protected export(): void {
     const list = this.selection().length ? this.selection() : this.tableRides()
     const header = [
@@ -552,7 +552,7 @@ export class CalendarComponent implements OnInit {
       ...(this.isAdmin ? [r.driverPay ?? ''] : []),
     ])
     const { from, to } = this.range()
-    downloadCsv(`services-${from}-${to}.csv`, [header, ...rows])
+    downloadXlsx(`services-${from}-${to}.xlsx`, [header, ...rows])
   }
 
   /** Day views open an hour before the first ride (or now, today), not at midnight. */

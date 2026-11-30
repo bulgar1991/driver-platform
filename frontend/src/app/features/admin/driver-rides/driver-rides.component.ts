@@ -27,11 +27,13 @@ import { IconComponent } from '@/shared/components/icon/icon.component'
 import { StatusBadgeComponent } from '@/shared/components/status-badge/status-badge.component'
 import { MoneyPipe } from '@/shared/pipes/money.pipe'
 import { CURRENCY_LABEL } from '@/core/currency'
+import { DatePickerDirective } from '@/shared/components/date-picker'
 
 /** /admin/drivers/:id/rides — every ride on the driver's shifts, one month at a time. Admins also type the pay. */
 @Component({
   selector: 'app-driver-rides',
   imports: [
+    DatePickerDirective,
     MatFormField,
     MatInput,
     DatePipe,

@@ -26,7 +26,7 @@ import {
 } from '@/core/models'
 import { AdminCustomersService } from '@/core/services/admin-customers.service'
 import { ToastService } from '@/core/services/toast.service'
-import { downloadCsv } from '@/core/utils/csv'
+import { downloadXlsx } from '@/core/utils/xlsx'
 import { todayInOffice } from '@/core/utils/local-time'
 import { problemMessage } from '@/core/utils/problem'
 import {
@@ -283,7 +283,7 @@ export class CustomersComponent implements OnInit {
             c.nextRide ?? '',
             c.marketingConsent ? yes : '',
           ])
-          downloadCsv(`customers-${this.today}.csv`, [header, ...rows])
+          downloadXlsx(`customers-${this.today}.xlsx`, [header, ...rows])
         },
         error: err => this.error.set(problemMessage(err)),
       })

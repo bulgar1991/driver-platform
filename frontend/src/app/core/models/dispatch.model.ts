@@ -19,6 +19,8 @@ export interface BookingQuery {
   to?: string | null
   status?: BookingStatus | null
   unassigned?: boolean
+  /** Only rides whose pickup time has not passed. */
+  upcoming?: boolean
   includeUnpaid?: boolean
   search?: string | null
   page?: number

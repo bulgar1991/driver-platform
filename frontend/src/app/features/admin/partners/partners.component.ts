@@ -24,17 +24,19 @@ import {
 } from '@/core/models'
 import { AdminPartnersService } from '@/core/services/admin-partners.service'
 import { ToastService } from '@/core/services/toast.service'
-import { saveBlob } from '@/core/utils/download'
+import { saveCsvAsXlsx } from '@/core/utils/xlsx'
 import { todayInOffice } from '@/core/utils/local-time'
 import { problemMessage } from '@/core/utils/problem'
 import { ButtonComponent } from '@/shared/components/button/button.component'
 import { IconComponent } from '@/shared/components/icon/icon.component'
 import { ADMIN_TEXT } from '@/features/admin/admin-texts'
+import { DatePickerDirective } from '@/shared/components/date-picker'
 
 /** Business plan §6: companies and Booking that send bookings through the API. */
 @Component({
   selector: 'app-partners',
   imports: [
+    DatePickerDirective,
     MatFormField,
     MatLabel,
     MatError,
@@ -223,9 +225,9 @@ export class PartnersComponent implements OnInit {
     if (partner && year && month) {
       this.api.statement(partner.id, year, month).subscribe({
         next: blob =>
-          saveBlob(
+          void saveCsvAsXlsx(
             blob,
-            `statement-${partner.name}-${this.statementMonth}.csv`
+            `statement-${partner.name}-${this.statementMonth}.xlsx`
           ),
         error: err => this.notice.set(problemMessage(err)),
       })

@@ -25,6 +25,7 @@ import {
 } from '@/core/models'
 import { ButtonComponent } from '@/shared/components/button/button.component'
 import { ADMIN_TEXT } from '@/features/admin/admin-texts'
+import { DatePickerDirective } from '@/shared/components/date-picker'
 
 export const DAYS: { value: DayOfWeek; label: string }[] = [
   { value: 'Monday', label: $localize`Mon` },
@@ -58,6 +59,7 @@ function kindFieldsValidator(group: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'app-surcharge-form',
   imports: [
+    DatePickerDirective,
     MatFormField,
     MatLabel,
     MatError,

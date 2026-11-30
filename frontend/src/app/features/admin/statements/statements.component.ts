@@ -21,6 +21,7 @@ import {
 import { AdminStatementsService } from '@/core/services/admin-statements.service'
 import { ToastService } from '@/core/services/toast.service'
 import { saveBlob } from '@/core/utils/download'
+import { saveCsvAsXlsx } from '@/core/utils/xlsx'
 import { todayInOffice } from '@/core/utils/local-time'
 import { problemMessage } from '@/core/utils/problem'
 import {
@@ -31,6 +32,7 @@ import { ButtonComponent } from '@/shared/components/button/button.component'
 import { DialogService } from '@/shared/components/dialog/dialog.service'
 import { IconComponent } from '@/shared/components/icon/icon.component'
 import { BookingDetailComponent } from '@/features/admin/bookings/booking-detail/booking-detail.component'
+import { DatePickerDirective } from '@/shared/components/date-picker'
 
 type Tone = 'neutral' | 'info' | 'warning' | 'success' | 'danger'
 
@@ -42,6 +44,7 @@ type Tone = 'neutral' | 'info' | 'warning' | 'success' | 'danger'
 @Component({
   selector: 'app-statements',
   imports: [
+    DatePickerDirective,
     DatePipe,
     DecimalPipe,
     RouterLink,
@@ -239,7 +242,8 @@ export class StatementsComponent implements OnInit {
           const name =
             row.number ??
             `statement-${slug(row.partnerName)}-${this.month()}${row.status === 'NotIssued' && kind === 'pdf' ? '-draft' : ''}`
-          saveBlob(blob, `${name}.${kind}`)
+          if (kind === 'csv') void saveCsvAsXlsx(blob, `${name}.xlsx`)
+          else saveBlob(blob, `${name}.pdf`)
         },
         error: err => this.toast.error(problemMessage(err)),
       })

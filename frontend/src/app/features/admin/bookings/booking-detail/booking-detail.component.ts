@@ -34,6 +34,7 @@ import { StatusBadgeComponent } from '@/shared/components/status-badge/status-ba
 import { DurationPipe } from '@/shared/pipes/duration.pipe'
 import { MoneyPipe } from '@/shared/pipes/money.pipe'
 import { ADMIN_TEXT } from '@/features/admin/admin-texts'
+import { DatePickerDirective } from '@/shared/components/date-picker'
 
 const GROUP_LABEL = {
   Infant: $localize`infant seat`,
@@ -53,6 +54,7 @@ function flightForm(b: BookingDetail) {
 @Component({
   selector: 'app-booking-detail',
   imports: [
+    DatePickerDirective,
     MatFormField,
     MatLabel,
     MatInput,

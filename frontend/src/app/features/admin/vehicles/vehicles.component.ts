@@ -29,11 +29,13 @@ import { ADMIN_TEXT } from '@/features/admin/admin-texts'
 import { PhotoDraft } from '@/features/admin/photo-field/photo-draft'
 import { PhotoFieldComponent } from '@/features/admin/photo-field/photo-field.component'
 import { VehicleClassService } from '@/core/services/vehicle-class.service'
+import { DatePickerDirective } from '@/shared/components/date-picker'
 
 /** Business plan §7: category, seats, luggage, child seats, insurance, inspection, service and mileage. */
 @Component({
   selector: 'app-vehicles',
   imports: [
+    DatePickerDirective,
     MatFormField,
     MatLabel,
     MatError,

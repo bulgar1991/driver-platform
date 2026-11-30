@@ -29,7 +29,7 @@ import {
 import { AdminSearchService } from '@/core/services/admin-search.service'
 import { AuthService } from '@/core/services/auth.service'
 import { VehicleClassService } from '@/core/services/vehicle-class.service'
-import { downloadCsv } from '@/core/utils/csv'
+import { downloadXlsx } from '@/core/utils/xlsx'
 import { todayInOffice } from '@/core/utils/local-time'
 import { problemMessage } from '@/core/utils/problem'
 import {
@@ -42,6 +42,7 @@ import { IconName } from '@/core/models'
 import { ADMIN_TEXT } from '@/features/admin/admin-texts'
 import { BookingDetailComponent } from '@/features/admin/bookings/booking-detail/booking-detail.component'
 import { addDays, mondayOf } from '@/features/admin/calendar/calendar-layout'
+import { DatePickerDirective } from '@/shared/components/date-picker'
 
 interface Preset {
   key: string
@@ -57,6 +58,7 @@ interface Preset {
 @Component({
   selector: 'app-search',
   imports: [
+    DatePickerDirective,
     DatePipe,
     DecimalPipe,
     ReactiveFormsModule,
@@ -329,7 +331,7 @@ export class SearchComponent implements OnInit {
       })
   }
 
-  /** CSV for Excel: every ride found, with the columns that matter for these filters. */
+  /** Excel file: every ride found, with the columns that matter for these filters. */
   protected exportExcel(): void {
     const result = this.result()
     const query = this.lastQuery()
@@ -382,7 +384,7 @@ export class SearchComponent implements OnInit {
       r.totalPrice,
       ...(this.isAdmin ? [r.driverPay ?? ''] : []),
     ])
-    downloadCsv(`search-${query.from}-${query.to}.csv`, [header, ...rows])
+    downloadXlsx(`search-${query.from}-${query.to}.xlsx`, [header, ...rows])
   }
 
   private presetOf(from: string, to: string): string | null {

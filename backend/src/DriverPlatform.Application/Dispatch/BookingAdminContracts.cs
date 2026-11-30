@@ -12,6 +12,8 @@ public sealed record BookingQuery
     public BookingStatus? Status { get; init; }
     /// <summary>Paid or partner bookings not in a shift yet.</summary>
     public bool Unassigned { get; init; }
+    /// <summary>Only rides whose pickup time has not passed yet.</summary>
+    public bool Upcoming { get; init; }
     /// <summary>Also list bookings still waiting for the client's payment (hidden by default).</summary>
     public bool IncludeUnpaid { get; init; }
     [MaxLength(100)]

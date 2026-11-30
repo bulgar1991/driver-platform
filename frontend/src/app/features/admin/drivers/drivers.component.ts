@@ -44,6 +44,7 @@ import { IconComponent } from '@/shared/components/icon/icon.component'
 import { ADMIN_TEXT } from '@/features/admin/admin-texts'
 import { PhotoDraft } from '@/features/admin/photo-field/photo-draft'
 import { PhotoFieldComponent } from '@/features/admin/photo-field/photo-field.component'
+import { DatePickerDirective } from '@/shared/components/date-picker'
 
 type DocumentForm = FormGroup<{
   id: FormControl<string | null>
@@ -56,6 +57,7 @@ type DocumentForm = FormGroup<{
 @Component({
   selector: 'app-drivers',
   imports: [
+    DatePickerDirective,
     MatFormField,
     MatLabel,
     MatError,

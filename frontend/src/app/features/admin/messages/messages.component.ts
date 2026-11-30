@@ -39,6 +39,7 @@ import { DialogService } from '@/shared/components/dialog'
 import { IconComponent } from '@/shared/components/icon/icon.component'
 import { addDays } from '@/features/admin/calendar/calendar-layout'
 import { BookingDetailComponent } from '@/features/admin/bookings/booking-detail/booking-detail.component'
+import { DatePickerDirective } from '@/shared/components/date-picker'
 
 const PAGE_SIZE = 50
 
@@ -67,6 +68,7 @@ export const MESSAGE_KIND_LABEL: Record<NotificationKind, string> = {
 @Component({
   selector: 'app-messages',
   imports: [
+    DatePickerDirective,
     DatePipe,
     RouterLink,
     MatFormField,

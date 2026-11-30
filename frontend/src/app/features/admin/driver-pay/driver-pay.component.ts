@@ -22,11 +22,13 @@ import {
 import { problemMessage } from '@/core/utils/problem'
 import { IconComponent } from '@/shared/components/icon/icon.component'
 import { MoneyPipe } from '@/shared/pipes/money.pipe'
+import { DatePickerDirective } from '@/shared/components/date-picker'
 
 /** /admin/driver-pay — what each driver earned in a month, from the pay typed on their completed rides. */
 @Component({
   selector: 'app-driver-pay',
   imports: [
+    DatePickerDirective,
     MatFormField,
     MatInput,
     DecimalPipe,
