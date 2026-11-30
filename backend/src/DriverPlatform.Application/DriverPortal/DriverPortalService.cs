@@ -164,6 +164,7 @@ public sealed class DriverPortalService(
 
         if (status == BookingStatus.Completed)
         {
+            await notifications.SendRideCompletedToDriverAsync(booking, driver, cancellationToken);
             await reviews.RequestAsync(booking, cancellationToken);
         }
         return ToResponse(driver, shifts, clock.GetUtcNow());

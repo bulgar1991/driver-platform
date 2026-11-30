@@ -23,6 +23,9 @@ public interface INotificationService
     /// <summary>The shift as a plain WhatsApp text (sent by the office from its own WhatsApp). Needs Driver, Vehicle and Bookings loaded.</summary>
     ShiftWhatsAppMessage ShiftWhatsAppText(Assignment shift);
 
+    /// <summary>Tells the driver a ride was closed as completed (by them, the office or with the whole shift).</summary>
+    Task SendRideCompletedToDriverAsync(Booking booking, Driver driver, CancellationToken cancellationToken);
+
     /// <summary>Tells each client of the shift who drives them, once per driver and car.</summary>
     Task SendDriverDetailsAsync(Assignment shift, CancellationToken cancellationToken);
 
@@ -73,7 +76,6 @@ public sealed class NotificationService(
     {
         var driver = shift.Driver;
         var t = DriverTexts(driver);
-        var url = driverLinks.Url(driver);
         var when = t.ShortDateTime(LocalTime.ToLocal(shift.StartsAt, RideTime.ZoneOf(shift.Bookings)));
         var rides = shift.Bookings.Count(b => b.Status != BookingStatus.Cancelled);
         var headline = kind switch
@@ -83,26 +85,48 @@ public sealed class NotificationService(
             _ => t.NewShift(when, rides, shift.Vehicle.PlateNumber),
         };
 
-        // Email only when the driver has an address: otherwise WhatsApp, whatever was chosen.
+        await SendToDriverAsync(kind, driver, t, headline, RideLines(shift.Bookings, t),
+            log => log.AssignmentId = shift.Id, cancellationToken);
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task SendRideCompletedToDriverAsync(Booking booking, Driver driver, CancellationToken cancellationToken)
+    {
+        var t = DriverTexts(driver);
+        var headline = t.RideCompleted(booking.Reference);
+        await SendToDriverAsync(NotificationKind.DriverRideCompleted, driver, t, headline, [booking.Describe(t), t.RideCompletedThanks],
+            log => { log.BookingId = booking.Id; log.AssignmentId = booking.AssignmentId; }, cancellationToken);
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>Email only when the driver has an address: otherwise WhatsApp, whatever was chosen.</summary>
+    private async Task SendToDriverAsync(
+        NotificationKind kind,
+        Driver driver,
+        Texts t,
+        string headline,
+        IReadOnlyList<string> lines,
+        Action<NotificationLog> link,
+        CancellationToken cancellationToken)
+    {
+        var url = driverLinks.Url(driver);
         var byEmail = driver.NotifyBy != DriverNotify.WhatsApp && !string.IsNullOrEmpty(driver.Email);
         if (driver.NotifyBy != DriverNotify.Email || !byEmail)
         {
             await SendAsync(kind, NotificationChannel.WhatsApp, driver.Phone, log =>
             {
                 log.DriverId = driver.Id;
-                log.AssignmentId = shift.Id;
                 log.Subject = headline;
+                link(log);
             }, () => whatsApp.SendTemplateAsync(driver.Phone, kind, t.Language, [driver.FirstName, headline, url], cancellationToken), cancellationToken);
         }
 
         if (byEmail)
         {
-            var lines = RideLines(shift.Bookings, t);
             await SendEmailAsync(kind, driver.Email!, $"{driver.FirstName} {driver.LastName}", headline,
                 [t.Hello(driver.FirstName), headline, .. lines], (t.OpenMyShifts, url),
-                log => { log.DriverId = driver.Id; log.AssignmentId = shift.Id; }, cancellationToken);
+                log => { log.DriverId = driver.Id; link(log); }, cancellationToken);
         }
-        await db.SaveChangesAsync(cancellationToken);
     }
 
     public async Task SendDriverDetailsAsync(Assignment shift, CancellationToken cancellationToken)

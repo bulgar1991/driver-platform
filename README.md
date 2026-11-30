@@ -205,6 +205,7 @@ Italian. The parameters (such as the shift summary) are already in that language
 | --- | --- |
 | `driver_shift` | {{1}} driver first name, {{2}} shift summary, {{3}} personal link |
 | `driver_shift_changed` | {{1}} driver first name, {{2}} what changed, {{3}} personal link |
+| `driver_ride_completed` | {{1}} driver first name, {{2}} ride completed (reference and route), {{3}} personal link |
 | `client_driver_details` | {{1}} client first name, {{2}} booking reference, {{3}} pickup time, {{4}} meeting place, {{5}} driver name, phone and car |
 | `client_review_request` | {{1}} client first name, {{2}} booking reference, {{3}} review link |
 

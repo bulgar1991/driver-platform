@@ -189,4 +189,6 @@ public abstract partial class Texts
     public abstract string ShiftChanged(string when);
     public abstract string NewShift(string when, int rides, string plate);
     public abstract string OpenMyShifts { get; }
+    public abstract string RideCompleted(string reference);
+    public abstract string RideCompletedThanks { get; }
 }

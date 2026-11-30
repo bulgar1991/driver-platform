@@ -218,7 +218,8 @@ public sealed class DispatchApiTests
         Assert.Equal(BookingStatus.PickedUp, (await Read<BookingDetail>(pickedUp)).Status);
         Assert.Equal(BookingStatus.Completed, (await Read<BookingDetail>(completed)).Status);
         var after = await fleet.Staff.GetFromJsonAsync<ShiftDto>($"/api/admin/shifts/{shift.Shift.Id}", TestData.Json);
-        Assert.Equal(AssignmentStatus.Completed, after!.Status);
+        Assert.Equal(AssignmentStatus.Completed, after!.Status);        // The office closed it: the driver hears it went well.
+        Assert.Single(factory.WhatsApp.Sent, m => m.Template == NotificationKind.DriverRideCompleted);
     }
 
     [Fact]

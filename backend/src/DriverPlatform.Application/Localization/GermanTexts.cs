@@ -112,4 +112,6 @@ internal sealed partial class GermanTexts : Texts
     public override string NewShift(string when, int rides, string plate) =>
         $"Neue Schicht am {when}: {rides} {(rides == 1 ? "Fahrt" : "Fahrten")} mit {plate}. Bitte bestätigen Sie sie.";
     public override string OpenMyShifts => "Meine Schichten öffnen";
+    public override string RideCompleted(string reference) => $"Die Fahrt {reference} wurde erfolgreich abgeschlossen.";
+    public override string RideCompletedThanks => "Vielen Dank für Ihre Arbeit!";
 }

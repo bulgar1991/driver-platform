@@ -2,6 +2,7 @@ using DriverPlatform.Application.Abstractions;
 using DriverPlatform.Application.Bookings;
 using DriverPlatform.Application.Common;
 using DriverPlatform.Application.Geo;
+using DriverPlatform.Application.Notifications;
 using DriverPlatform.Application.Reviews;
 using DriverPlatform.Domain.Entities;
 using DriverPlatform.Domain.Enums;
@@ -24,7 +25,7 @@ public interface IBookingAdminService
 
 public sealed record BookingDay(DateOnly Date, int Count);
 
-public sealed class BookingAdminService(IAppDbContext db, IReviewService reviews, IAuditLogger audit, TimeProvider clock) : IBookingAdminService
+public sealed class BookingAdminService(IAppDbContext db, IReviewService reviews, INotificationService notifications, IAuditLogger audit, TimeProvider clock) : IBookingAdminService
 {
     /// <summary>What the dispatcher may set by hand; the driver link sets the same statuses in step 5.</summary>
     private static readonly Dictionary<BookingStatus, BookingStatus[]> Allowed = new()
@@ -148,6 +149,10 @@ public sealed class BookingAdminService(IAppDbContext db, IReviewService reviews
 
         if (request.Status == BookingStatus.Completed)
         {
+            if (booking.Assignment is { } shift)
+            {
+                await notifications.SendRideCompletedToDriverAsync(booking, shift.Driver, cancellationToken);
+            }
             await reviews.RequestAsync(booking, cancellationToken);
         }
         return await ToDetailAsync(booking, cancellationToken);

@@ -87,6 +87,7 @@ export type NotificationKind =
   | 'BookingConfirmation'
   | 'BookingRefund'
   | 'PartnerStatement'
+  | 'DriverRideCompleted'
 export type NotificationStatus = 'Sent' | 'Failed' | 'Skipped'
 
 export interface MessageSummary {

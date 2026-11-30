@@ -109,4 +109,6 @@ internal sealed partial class EnglishTexts : Texts
     public override string NewShift(string when, int rides, string plate) =>
         $"New shift on {when}: {rides} {(rides == 1 ? "ride" : "rides")} with {plate}. Please confirm it.";
     public override string OpenMyShifts => "Open my shifts";
+    public override string RideCompleted(string reference) => $"Ride {reference} was completed successfully.";
+    public override string RideCompletedThanks => "Thank you for your work!";
 }

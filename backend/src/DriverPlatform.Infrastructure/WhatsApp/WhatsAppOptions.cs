@@ -25,6 +25,7 @@ public sealed class WhatsAppOptions
         [NotificationKind.DriverShiftChanged] = "driver_shift_changed",
         [NotificationKind.ClientDriverDetails] = "client_driver_details",
         [NotificationKind.ReviewRequest] = "client_review_request",
+        [NotificationKind.DriverRideCompleted] = "driver_ride_completed",
     };
 
     public string LanguageFor(string language) => Languages.Contains(language) ? language : DefaultLanguage;

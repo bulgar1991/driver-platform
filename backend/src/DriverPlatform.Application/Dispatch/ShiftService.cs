@@ -142,6 +142,7 @@ public sealed class ShiftService(
         }
         foreach (var booking in completedNow)
         {
+            await notifications.SendRideCompletedToDriverAsync(booking, shift.Driver, cancellationToken);
             await reviews.RequestAsync(booking, cancellationToken);
         }
         return await ToDtoAsync(await FindAsync(id, cancellationToken), cancellationToken);

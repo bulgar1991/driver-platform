@@ -109,4 +109,6 @@ internal sealed partial class ItalianTexts : Texts
     public override string NewShift(string when, int rides, string plate) =>
         $"Nuovo turno {when}: {rides} {(rides == 1 ? "corsa" : "corse")} con {plate}. La preghiamo di confermarlo.";
     public override string OpenMyShifts => "Apra i miei turni";
+    public override string RideCompleted(string reference) => $"La corsa {reference} è stata completata con successo.";
+    public override string RideCompletedThanks => "Grazie per il Suo lavoro!";
 }

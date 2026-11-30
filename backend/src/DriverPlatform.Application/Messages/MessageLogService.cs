@@ -40,7 +40,7 @@ public sealed record MessageQuery
 }
 
 /// <param name="SentLocal">Office time.</param>
-/// <param name="CanResend">A shift, the driver details or a booking email can go out again; a review link cannot.</param>
+/// <param name="CanResend">A shift, a ride completed, the driver details or a booking email can go out again; a review link cannot.</param>
 public sealed record MessageItem(
     long Id,
     DateTime SentLocal,
@@ -83,13 +83,14 @@ public sealed class MessageLogService(
 {
     public const int MaxDays = 366;
 
-    private static readonly NotificationKind[] DriverKinds = [NotificationKind.DriverShift, NotificationKind.DriverShiftChanged];
+    private static readonly NotificationKind[] DriverKinds = [NotificationKind.DriverShift, NotificationKind.DriverShiftChanged, NotificationKind.DriverRideCompleted];
     private static readonly NotificationKind[] PartnerKinds = [NotificationKind.PartnerStatement];
 
     public static bool CanResend(NotificationKind kind, Guid? bookingId, Guid? assignmentId) => kind switch
     {
         NotificationKind.DriverShift or NotificationKind.DriverShiftChanged => assignmentId is not null,
-        NotificationKind.ClientDriverDetails or NotificationKind.BookingConfirmation or NotificationKind.BookingRefund => bookingId is not null,
+        NotificationKind.ClientDriverDetails or NotificationKind.BookingConfirmation or NotificationKind.BookingRefund
+            or NotificationKind.DriverRideCompleted => bookingId is not null,
         _ => false,
     };
 
@@ -201,6 +202,17 @@ public sealed class MessageLogService(
             case NotificationKind.DriverShift or NotificationKind.DriverShiftChanged:
                 var shift = await ShiftAsync(a => a.Id == log.AssignmentId, cancellationToken);
                 await notifications.SendShiftToDriverAsync(shift, log.Kind, cancellationToken);
+                break;
+
+            case NotificationKind.DriverRideCompleted:
+                var ride = await db.Bookings.Include(b => b.Assignment).ThenInclude(a => a!.Driver)
+                    .FirstOrDefaultAsync(b => b.Id == log.BookingId, cancellationToken)
+                    ?? throw new NotFoundException(Texts.Current.BookingNotFound);
+                if (ride.Status != BookingStatus.Completed || ride.Assignment is null)
+                {
+                    throw new RequestValidationException("id", Texts.Current.MessageCannotBeResent);
+                }
+                await notifications.SendRideCompletedToDriverAsync(ride, ride.Assignment.Driver, cancellationToken);
                 break;
 
             case NotificationKind.ClientDriverDetails:

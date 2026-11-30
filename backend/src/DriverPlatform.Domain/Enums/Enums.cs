@@ -174,6 +174,8 @@ public enum NotificationKind
     BookingRefund,
     /// <summary>Partner: the monthly statement, PDF attached.</summary>
     PartnerStatement,
+    /// <summary>Driver: a ride of theirs was closed as completed.</summary>
+    DriverRideCompleted,
 }
 
 public enum NotificationStatus

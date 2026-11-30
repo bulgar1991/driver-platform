@@ -109,4 +109,6 @@ internal sealed partial class FrenchTexts : Texts
     public override string NewShift(string when, int rides, string plate) =>
         $"Nouveau service le {when} : {rides} {(rides == 1 ? "trajet" : "trajets")} avec {plate}. Veuillez le confirmer.";
     public override string OpenMyShifts => "Ouvrir mes services";
+    public override string RideCompleted(string reference) => $"Le trajet {reference} a été terminé avec succès.";
+    public override string RideCompletedThanks => "Merci pour votre travail !";
 }

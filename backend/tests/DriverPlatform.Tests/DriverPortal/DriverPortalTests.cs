@@ -291,6 +291,33 @@ public sealed class DriverPortalTests
     }
 
     [Fact]
+    public async Task The_driver_is_told_the_ride_was_completed_and_it_can_be_sent_again_from_messages()
+    {
+        var s = await SetupAsync();
+        using var _ = s.Factory;
+        await SetShiftStatus(s, AssignmentStatus.Sent);
+        var api = $"/api/driver/{s.DriverToken}";
+        await s.Public.PostAsync($"{api}/shifts/{s.Shift.Id}/confirm", null);
+        await s.Public.PostAsync($"{api}/bookings/{s.BookingId}/picked-up", null);
+        await s.Public.PostAsync($"{api}/bookings/{s.BookingId}/completed", null);
+
+        var whatsApp = Assert.Single(s.Factory.WhatsApp.Sent, m => m.Template == NotificationKind.DriverRideCompleted);
+        Assert.Equal(DriverPhone, whatsApp.Phone);
+        Assert.Contains("completata con successo", whatsApp.Parameters[1]);
+        Assert.Single(s.Factory.Emails.Sent, e => e.To == "marco@drivers.test" && e.Subject.Contains("completata con successo"));
+
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var range = $"from={today.AddDays(-1):yyyy-MM-dd}&to={today.AddDays(1):yyyy-MM-dd}";
+        var log = (await s.Staff.GetFromJsonAsync<MessageList>($"/api/admin/messages?{range}&audience=Driver&kind=DriverRideCompleted", TestData.Json))!;
+        Assert.Equal(2, log.Total);
+        Assert.All(log.Items, m => Assert.True(m.CanResend && m.BookingReference != null && m.DriverName != null));
+
+        var resent = await s.Staff.PostAsync($"/api/admin/messages/{log.Items[0].Id}/resend", null);
+        Assert.Equal(HttpStatusCode.NoContent, resent.StatusCode);
+        Assert.Equal(2, s.Factory.WhatsApp.Sent.Count(m => m.Template == NotificationKind.DriverRideCompleted));
+    }
+
+    [Fact]
     public async Task The_messages_log_lists_what_went_out_and_sends_a_failed_message_again()
     {
         var s = await SetupAsync();
@@ -312,7 +339,7 @@ public sealed class DriverPortalTests
         Assert.Equal((NotificationKind.DriverShift, NotificationChannel.WhatsApp, true), (item.Kind, item.Channel, item.CanResend));
         Assert.NotNull(item.DriverName);
         Assert.NotNull(item.Subject);
-        Assert.All(toDrivers.Items, m => Assert.Contains(m.Kind, new[] { NotificationKind.DriverShift, NotificationKind.DriverShiftChanged }));
+        Assert.All(toDrivers.Items, m => Assert.Contains(m.Kind, new[] { NotificationKind.DriverShift, NotificationKind.DriverShiftChanged, NotificationKind.DriverRideCompleted }));
 
         s.Factory.WhatsApp.Failing.Clear();
         var resent = await s.Staff.PostAsync($"/api/admin/messages/{item.Id}/resend", null);

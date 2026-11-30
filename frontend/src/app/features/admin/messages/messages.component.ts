@@ -57,6 +57,7 @@ export const MESSAGE_KIND_LABEL: Record<NotificationKind, string> = {
   BookingConfirmation: $localize`Booking confirmation`,
   BookingRefund: $localize`Refund / cancellation`,
   PartnerStatement: $localize`Partner statement`,
+  DriverRideCompleted: $localize`Ride completed`,
 }
 
 /**
@@ -237,7 +238,11 @@ export class MessagesComponent implements OnInit {
   }
 
   protected isDriverMessage(m: MessageItem): boolean {
-    return m.kind === 'DriverShift' || m.kind === 'DriverShiftChanged'
+    return (
+      m.kind === 'DriverShift' ||
+      m.kind === 'DriverShiftChanged' ||
+      m.kind === 'DriverRideCompleted'
+    )
   }
 
   protected resend(m: MessageItem): void {
