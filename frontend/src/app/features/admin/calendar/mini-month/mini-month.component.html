@@ -30,7 +30,9 @@
         [class.mini-month__day--weekend]="c.weekend"
         [class.mini-month__day--today]="c.date === today()"
         [class.mini-month__day--range]="c.date >= from() && c.date <= to()"
+        [class.mini-month__day--busy]="busy()[c.date]"
         [attr.aria-label]="c.date | date: 'fullDate'"
+        [attr.title]="busy()[c.date] ? busyLabel(busy()[c.date]) : null"
         [attr.aria-current]="c.date === today() ? 'date' : null"
         (click)="picked.emit(c.date)">
         {{ c.day }}

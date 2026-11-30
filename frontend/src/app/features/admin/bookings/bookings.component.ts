@@ -17,7 +17,11 @@ import { MatFormField, MatLabel } from '@angular/material/form-field'
 import { MatInput } from '@angular/material/input'
 import { MatOption, MatSelect } from '@angular/material/select'
 import { MatCheckbox } from '@angular/material/checkbox'
+import { CdkConnectedOverlay, CdkOverlayOrigin } from '@angular/cdk/overlay'
+import { MatSuffix } from '@angular/material/form-field'
 import { Drawer } from 'primeng/drawer'
+import { MiniMonthComponent } from '@/features/admin/calendar/mini-month/mini-month.component'
+import { addDays } from '@/features/admin/calendar/calendar-layout'
 import { debounceTime, Subscription } from 'rxjs'
 import { BookingListItem, BookingQuery, BookingStatus } from '@/core/models'
 import { AdminDispatchService } from '@/core/services/admin-dispatch.service'
@@ -45,6 +49,10 @@ const PAGE_SIZE = 50
     MatOption,
     MatCheckbox,
     DatePipe,
+    CdkConnectedOverlay,
+    CdkOverlayOrigin,
+    MatSuffix,
+    MiniMonthComponent,
     ReactiveFormsModule,
     RouterLink,
     Drawer,
@@ -100,6 +108,55 @@ export class BookingsComponent {
     includeUnpaid: [false],
     search: [''],
   })
+
+  protected readonly today = todayInOffice()
+  /** Which date field's calendar is open. */
+  protected readonly picker = signal<'from' | 'to' | null>(null)
+  protected readonly pickerAnchor = computed(() =>
+    this.picker() === 'to'
+      ? this.filters.controls.to.value
+      : this.filters.controls.from.value
+  )
+  /** Rides per day for the months looked at in the calendar (yyyy-MM-dd → count). */
+  protected readonly busyDays = signal<Record<string, number>>({})
+  private readonly busyLoaded = new Set<string>()
+
+  protected openPicker(field: 'from' | 'to'): void {
+    // Fresh counts each time the calendar opens (bookings come in all day).
+    this.busyLoaded.clear()
+    this.busyDays.set({})
+    this.picker.set(field)
+    this.loadBusy(this.pickerAnchor().slice(0, 8) + '01')
+  }
+
+  /** Loads the highlighted days of the month shown (once per month and visit of the page). */
+  protected loadBusy(firstOfMonth: string): void {
+    if (this.busyLoaded.has(firstOfMonth)) return
+    this.busyLoaded.add(firstOfMonth)
+    // The grid shows up to 6 days before and after the month.
+    const from = addDays(firstOfMonth, -7)
+    const to = addDays(firstOfMonth, 44)
+    this.api.bookingDays(from, to).subscribe({
+      next: days =>
+        this.busyDays.update(b => {
+          const next = { ...b }
+          for (const d of days) next[d.date] = d.count
+          return next
+        }),
+      error: () => this.busyLoaded.delete(firstOfMonth),
+    })
+  }
+
+  /** From: that day only (all its rides); To: the end of the period. */
+  protected pickDay(day: string): void {
+    if (this.picker() === 'to') {
+      const from = this.filters.controls.from.value
+      this.filters.patchValue(day < from ? { from: day, to: day } : { to: day })
+    } else {
+      this.filters.patchValue({ from: day, to: day })
+    }
+    this.picker.set(null)
+  }
 
   constructor() {
     // A booking to show at once (after "New booking").

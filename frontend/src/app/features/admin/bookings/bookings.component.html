@@ -28,14 +28,71 @@
   </header>
 
   <form class="bookings__filters" [formGroup]="filters">
-    <mat-form-field class="bookings__filter" subscriptSizing="dynamic">
+    <mat-form-field
+      class="bookings__filter"
+      subscriptSizing="dynamic"
+      cdkOverlayOrigin
+      #fromOrigin="cdkOverlayOrigin">
       <mat-label i18n>From</mat-label>
-      <input matInput type="date" formControlName="from" />
+      <input
+        matInput
+        readonly
+        class="bookings__date-input"
+        [value]="filters.controls.from.value | date: 'EEE d MMM y'"
+        (click)="openPicker('from')"
+        (keydown.enter)="openPicker('from')"
+        (keydown.space)="openPicker('from'); $event.preventDefault()" />
+      <app-icon matSuffix class="bookings__date-icon" name="calendar" />
     </mat-form-field>
-    <mat-form-field class="bookings__filter" subscriptSizing="dynamic">
+    <mat-form-field
+      class="bookings__filter"
+      subscriptSizing="dynamic"
+      cdkOverlayOrigin
+      #toOrigin="cdkOverlayOrigin">
       <mat-label i18n>To</mat-label>
-      <input matInput type="date" formControlName="to" />
+      <input
+        matInput
+        readonly
+        class="bookings__date-input"
+        [value]="filters.controls.to.value | date: 'EEE d MMM y'"
+        (click)="openPicker('to')"
+        (keydown.enter)="openPicker('to')"
+        (keydown.space)="openPicker('to'); $event.preventDefault()" />
+      <app-icon matSuffix class="bookings__date-icon" name="calendar" />
     </mat-form-field>
+    <ng-template
+      cdkConnectedOverlay
+      [cdkConnectedOverlayOrigin]="picker() === 'to' ? toOrigin : fromOrigin"
+      [cdkConnectedOverlayOpen]="picker() !== null"
+      [cdkConnectedOverlayHasBackdrop]="true"
+      cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+      (backdropClick)="picker.set(null)"
+      (detach)="picker.set(null)"
+      (overlayKeydown)="$event.key === 'Escape' && picker.set(null)">
+      <div
+        class="bookings__picker"
+        role="dialog"
+        i18n-aria-label
+        aria-label="Choose a day">
+        <app-mini-month
+          [anchor]="pickerAnchor()"
+          [from]="filters.controls.from.value"
+          [to]="filters.controls.to.value"
+          [today]="today"
+          [busy]="busyDays()"
+          (monthShown)="loadBusy($event)"
+          (picked)="pickDay($event)" />
+        <p class="bookings__picker-hint">
+          <span class="bookings__picker-dot"></span>
+          <ng-container i18n>Days with rides</ng-container>
+        </p>
+        @if (picker() === 'from') {
+          <p class="bookings__picker-hint" i18n
+            >Pick a day to see all its rides.</p
+          >
+        }
+      </div>
+    </ng-template>
     <mat-form-field class="bookings__filter" subscriptSizing="dynamic">
       <mat-label i18n>Status</mat-label>
       <mat-select

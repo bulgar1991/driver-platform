@@ -81,3 +81,23 @@
 ::ng-deep .bookings__drawer {
   @apply w-full max-w-lg;
 }
+
+.bookings__date-input {
+  @apply cursor-pointer;
+}
+
+.bookings__date-icon {
+  @apply mr-2 h-4 w-4 text-ivory-400;
+}
+
+.bookings__picker {
+  @apply mt-1 w-72 rounded-sm border border-ink-600 bg-ink-900 p-3 shadow-xl;
+}
+
+.bookings__picker-hint {
+  @apply mt-2 flex items-center gap-2 text-xs text-ivory-400;
+}
+
+.bookings__picker-dot {
+  @apply inline-block h-3 w-3 rounded-sm bg-gold;
+}

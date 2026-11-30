@@ -34,6 +34,12 @@ public sealed class DispatchController(
 
     // Bookings
 
+    /// <summary>Days with rides and how many, for the booking list's date picker.</summary>
+    [HttpGet("bookings/days")]
+    public async Task<ActionResult<IReadOnlyList<BookingDay>>> BookingDays(
+        [FromQuery] DateOnly from, [FromQuery] DateOnly to, CancellationToken cancellationToken) =>
+        Ok(await bookings.DaysAsync(from, to, cancellationToken));
+
     [HttpGet("bookings")]
     public async Task<ActionResult<PagedResult<BookingListItem>>> Bookings([FromQuery] BookingQuery query, CancellationToken cancellationToken) =>
         Ok(await bookings.ListAsync(query, cancellationToken));

@@ -56,6 +56,18 @@ export class AdminDispatchService {
     )
   }
 
+  /** Days with rides (office time) between two dates, at most 100 days. */
+  bookingDays(
+    from: string,
+    to: string
+  ): Observable<{ date: string; count: number }[]> {
+    const params = new HttpParams().set('from', from).set('to', to)
+    return this.http.get<{ date: string; count: number }[]>(
+      `${this.url}/bookings/days`,
+      { params }
+    )
+  }
+
   quote(trip: QuoteRequest): Observable<Quote> {
     return this.http.post<Quote>(`${this.url}/bookings/quote`, trip)
   }

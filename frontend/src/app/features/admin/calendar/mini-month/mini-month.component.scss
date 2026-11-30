@@ -36,6 +36,11 @@
       @apply bg-gold/15 text-ivory;
     }
 
+    // Days with rides: yellow, also inside the chosen period.
+    &--busy {
+      @apply bg-gold font-semibold text-ink-950 hover:bg-gold-300;
+    }
+
     &--today {
       @apply font-semibold ring-1 ring-gold;
     }

@@ -14,11 +14,15 @@ public interface IBookingAdminService
 {
     Task<PagedResult<BookingListItem>> ListAsync(BookingQuery query, CancellationToken cancellationToken);
     Task<BookingDetail> GetAsync(Guid id, CancellationToken cancellationToken);
+    /// <summary>Office-local days with rides (not cancelled, not awaiting payment), for the date picker.</summary>
+    Task<IReadOnlyList<BookingDay>> DaysAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken);
     Task<BookingDetail> ChangeStatusAsync(Guid id, BookingStatusRequest request, CancellationToken cancellationToken);
     Task<BookingDetail> UpdateFlightAsync(Guid id, BookingFlightRequest request, CancellationToken cancellationToken);
     Task<BookingDetail> UpdateNotesAsync(Guid id, BookingNotesRequest request, CancellationToken cancellationToken);
     Task<BookingDetail> UpdateClientNotesAsync(Guid id, ClientNotesRequest request, CancellationToken cancellationToken);
 }
+
+public sealed record BookingDay(DateOnly Date, int Count);
 
 public sealed class BookingAdminService(IAppDbContext db, IReviewService reviews, IAuditLogger audit, TimeProvider clock) : IBookingAdminService
 {
@@ -78,6 +82,26 @@ public sealed class BookingAdminService(IAppDbContext db, IReviewService reviews
             .Take(query.PageSize)
             .ToListAsync(cancellationToken);
         return new PagedResult<BookingListItem>(page.Select(b => b.ToListItem()).ToList(), total, query.Page, query.PageSize);
+    }
+
+    public async Task<IReadOnlyList<BookingDay>> DaysAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken)
+    {
+        if (to < from || to.DayNumber - from.DayNumber > 100)
+        {
+            throw new RequestValidationException("to", Texts.Current.RangeTooLong(100));
+        }
+        var start = OfficeTime.ToUtc(from.ToDateTime(TimeOnly.MinValue))!.Value;
+        var end = OfficeTime.ToUtc(to.AddDays(1).ToDateTime(TimeOnly.MinValue))!.Value;
+        var pickups = await db.Bookings.AsNoTracking()
+            .Where(b => b.PickupAt >= start && b.PickupAt < end
+                && b.Status != BookingStatus.AwaitingPayment && b.Status != BookingStatus.Cancelled)
+            .Select(b => b.PickupAt)
+            .ToListAsync(cancellationToken);
+        return pickups
+            .GroupBy(p => DateOnly.FromDateTime(OfficeTime.ToLocal(p)))
+            .OrderBy(g => g.Key)
+            .Select(g => new BookingDay(g.Key, g.Count()))
+            .ToList();
     }
 
     public async Task<BookingDetail> GetAsync(Guid id, CancellationToken cancellationToken) =>

@@ -77,6 +77,24 @@ public sealed class DispatchApiTests
     }
 
     [Fact]
+    public async Task Booking_days_count_the_paid_rides_per_office_day()
+    {
+        using var factory = new ApiFactory();
+        var staff = await factory.CreateDispatcherClientAsync();
+        var client = factory.CreateClient();
+        await client.BookAndPayAsync();
+        await client.PostAsJsonAsync("/api/bookings", TestData.Booking(TestData.Trip()), TestData.Json); // never paid
+        var from = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-1));
+        var to = from.AddDays(60);
+
+        var days = (await staff.GetFromJsonAsync<List<BookingDay>>($"/api/admin/bookings/days?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}", TestData.Json))!;
+        var tooLong = await staff.GetAsync($"/api/admin/bookings/days?from={from:yyyy-MM-dd}&to={from.AddDays(200):yyyy-MM-dd}");
+
+        Assert.Equal(1, Assert.Single(days).Count);
+        Assert.Equal(HttpStatusCode.BadRequest, tooLong.StatusCode);
+    }
+
+    [Fact]
     public async Task Booking_list_hides_unpaid_bookings_and_finds_by_name()
     {
         using var factory = new ApiFactory();

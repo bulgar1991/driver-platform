@@ -33,7 +33,11 @@ export class MiniMonthComponent {
   readonly from = input.required<string>()
   readonly to = input.required<string>()
   readonly today = input.required<string>()
+  /** Rides per day (yyyy-MM-dd): those days are highlighted. */
+  readonly busy = input<Record<string, number>>({})
   readonly picked = output<string>()
+  /** The month shown changed (its first day), e.g. to load its busy days. */
+  readonly monthShown = output<string>()
 
   /** First of the month shown (follows the anchor, browsable with the arrows). */
   protected readonly month = signal('')
@@ -64,6 +68,14 @@ export class MiniMonthComponent {
       const a = this.anchor()
       untracked(() => this.month.set(a.slice(0, 8) + '01'))
     })
+    effect(() => {
+      const m = this.month()
+      if (m) untracked(() => this.monthShown.emit(m))
+    })
+  }
+
+  protected busyLabel(count: number): string {
+    return count === 1 ? $localize`1 ride` : $localize`${count}:count: rides`
   }
 
   protected browse(step: number): void {
