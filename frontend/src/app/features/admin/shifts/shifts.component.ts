@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common'
+import { DatePipe, formatDate, LowerCasePipe } from '@angular/common'
 import {
   ChangeDetectionStrategy,
   Component,
@@ -7,6 +7,7 @@ import {
   effect,
   inject,
   input,
+  LOCALE_ID,
   signal,
   untracked,
 } from '@angular/core'
@@ -39,6 +40,13 @@ import { DatePickerDirective } from '@/shared/components/date-picker'
 
 type ShiftsView = 'month' | 'day'
 
+interface MonthDay {
+  date: string
+  inMonth: boolean
+  shifts: Shift[]
+  unassigned: BookingListItem[]
+}
+
 /**
  * Dispatch: the rides still to assign on the left (only new, unassigned and not yet past), the
  * shifts on the right. Opens on the whole current month; a day can be opened on its own.
@@ -52,6 +60,7 @@ type ShiftsView = 'month' | 'day'
     DialogComponent,
     DialogOpenDirective,
     DatePipe,
+    LowerCasePipe,
     FormsModule,
     ButtonComponent,
     IconComponent,
@@ -125,11 +134,48 @@ export class ShiftsComponent {
       .map(([date, shifts]) => ({ date, shifts }))
   })
 
+  /** The month as a classic calendar, Monday → Sunday: each day with its shifts and rides to assign. */
+  protected readonly monthWeeks = computed<MonthDay[][]>(() => {
+    const { from, to } = this.range()
+    const shifts = this.shiftDays()
+    const byDay = new Map(shifts.map(g => [g.date, g.shifts]))
+    const open = new Map<string, BookingListItem[]>()
+    for (const b of this.unassigned()) {
+      const d = b.pickupAt.slice(0, 10)
+      open.set(d, [...(open.get(d) ?? []), b])
+    }
+    const addDay = (d: string, n: number) =>
+      new Date(Date.parse(d + 'T00:00:00Z') + n * 86_400_000)
+        .toISOString()
+        .slice(0, 10)
+    const weekday = new Date(from + 'T00:00:00Z').getUTCDay()
+    const weeks: MonthDay[][] = []
+    let d = addDay(from, -((weekday + 6) % 7))
+    while (d <= to) {
+      const week: MonthDay[] = []
+      for (let i = 0; i < 7; i++, d = addDay(d, 1)) {
+        const inMonth = d >= from && d <= to
+        week.push({
+          date: d,
+          inMonth,
+          shifts: inMonth ? (byDay.get(d) ?? []) : [],
+          unassigned: inMonth ? (open.get(d) ?? []) : [],
+        })
+      }
+      weeks.push(week)
+    }
+    return weeks
+  })
+  protected readonly today = todayInOffice()
+  protected readonly statusLabel = SHIFT_STATUS_LABEL
+  /** Day picked with + in the month grid: the editor offers that day's rides. */
+  private readonly editorDay = signal<string | null>(null)
 
   /** A shift is one day: the editor offers the rides of that day only. */
   protected readonly candidates = computed(() => {
     const day =
       this.editing()?.shiftDate ??
+      this.editorDay() ??
       this.unassigned()
         .find(b => b.id === this.preselected()[0])
         ?.pickupAt.slice(0, 10)
@@ -204,6 +250,28 @@ export class ShiftsComponent {
     }
   }
 
+  private readonly locale = inject(LOCALE_ID)
+
+  private hm(at: string): string {
+    return formatDate(at, 'HH:mm', this.locale)
+  }
+
+  protected shiftTitle(s: Shift): string {
+    return [
+      `${this.hm(s.startsAt)}–${this.hm(s.endsAt)} · ${SHIFT_STATUS_LABEL[s.status]}`,
+      s.driverName,
+      `${s.vehicleLabel} · ${s.vehiclePlate}`,
+      ...s.bookings.map(
+        b =>
+          `${this.hm(b.pickupAt)} ${b.reference} · ${b.pickupLabel} → ${b.dropoffLabel}`
+      ),
+    ].join('\n')
+  }
+
+  protected rideTitle(b: BookingListItem): string {
+    return `${b.reference} · ${b.pickupLabel} → ${b.dropoffLabel} · ${b.passengers} pax · ${b.clientName}`
+  }
+
   private currentParams(): Record<string, string> {
     return this.mode() === 'day'
       ? { view: 'day', date: this.day() }
@@ -216,13 +284,15 @@ export class ShiftsComponent {
     this.changeDay(d.toISOString().slice(0, 10))
   }
 
-  protected newShift(ids: string[] = []): void {
+  protected newShift(ids: string[] = [], day: string | null = null): void {
+    this.editorDay.set(day)
     this.editing.set(null)
     this.preselected.set(ids)
     this.editorOpen.set(true)
   }
 
   protected editShift(shift: Shift): void {
+    this.editorDay.set(null)
     this.editing.set(shift)
     this.preselected.set([])
     this.editorOpen.set(true)

@@ -1615,6 +1615,9 @@
     "2390676738759991977": "Clicca una corsa per aprirla, o il numero di un giorno per vederlo sulla timeline. Clic destro o Ctrl/⌘-clic seleziona le corse; Esc annulla la selezione.",
     "3772697779329705643": "{$INTERPOLATION} disponibili",
     "4501412058615733184": "Aggiungi un evento in questo giorno",
-    "6323640750169368178": "Aggiungi un evento"
+    "6323640750169368178": "Aggiungi un evento",
+    "8876734978697169110": "{VAR_PLURAL, plural, =1 {1 turno} other {{INTERPOLATION} turni}}",
+    "7228378531052564799": "Nuovo turno in questo giorno",
+    "4868116944328342159": "Clicca un turno per modificarlo, una corsa per assegnarla, il numero di un giorno per aprirlo, o + per un nuovo turno in quel giorno."
   }
 }

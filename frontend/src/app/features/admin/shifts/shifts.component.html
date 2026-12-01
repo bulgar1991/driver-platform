@@ -105,7 +105,111 @@
     </div>
   }
 
-  <div class="shifts__layout">
+  @if (mode() === 'month') {
+    <div class="smonth" [class.smonth--loading]="loading()">
+      <div class="smonth__head" aria-hidden="true">
+        @for (d of monthWeeks()[0]; track d.date) {
+          <span>{{ d.date | date: 'EEEE' }}</span>
+        }
+      </div>
+      @for (week of monthWeeks(); track week[0].date) {
+        <div class="smonth__week">
+          @for (d of week; track d.date) {
+            <div
+              class="smonth__day"
+              [class.smonth__day--out]="!d.inMonth"
+              [class.smonth__day--today]="d.date === today">
+              <div class="smonth__day-head">
+                <button
+                  type="button"
+                  class="smonth__num"
+                  i18n-title
+                  title="Open this day"
+                  (click)="changeDay(d.date)"
+                  >{{ d.date | date: 'd' }}</button
+                >
+                @if (d.shifts.length) {
+                  <span class="smonth__count"
+                    ><ng-container i18n>{d.shifts.length, plural,
+                      =1 {1 shift}
+                      other {{{ d.shifts.length }} shifts}
+                    }</ng-container></span
+                  >
+                }
+                @if (d.inMonth) {
+                  <button
+                    type="button"
+                    class="smonth__add"
+                    i18n-aria-label
+                    aria-label="New shift on this day"
+                    i18n-title
+                    title="New shift on this day"
+                    (click)="newShift([], d.date)"
+                    ><app-icon name="plus"
+                  /></button>
+                }
+              </div>
+              @for (s of d.shifts; track s.id) {
+                <button
+                  type="button"
+                  class="smonth__shift smonth__shift--{{
+                    s.status | lowercase
+                  }}"
+                  [attr.title]="shiftTitle(s)"
+                  (click)="editShift(s)">
+                  <span class="smonth__line">
+                    <strong
+                      >{{ s.startsAt | date: 'HH:mm' }}–{{
+                        s.endsAt | date: 'HH:mm'
+                      }}</strong
+                    >
+                    <span class="smonth__tag">{{ statusLabel[s.status] }}</span>
+                  </span>
+                  <span class="smonth__line smonth__strong">
+                    <app-icon name="users" />
+                    <span class="smonth__truncate">{{ s.driverName }}</span>
+                  </span>
+                  <span class="smonth__line">
+                    <app-icon name="car" />
+                    <span class="smonth__truncate">{{ s.vehiclePlate }}</span>
+                    ·
+                    <ng-container i18n>{s.bookings.length, plural,
+                      =1 {1 ride}
+                      other {{{ s.bookings.length }} rides}
+                    }</ng-container>
+                  </span>
+                </button>
+              }
+              @for (b of d.unassigned; track b.id) {
+                <button
+                  type="button"
+                  class="smonth__ride"
+                  [attr.title]="rideTitle(b)"
+                  [attr.aria-label]="tx.newShiftWith(b.reference)"
+                  (click)="newShift([b.id])">
+                  <strong>{{ b.pickupAt | date: 'HH:mm' }}</strong>
+                  <span class="smonth__truncate">{{ b.reference }}</span>
+                  <span class="smonth__assign"
+                    ><ng-container i18n>Assign</ng-container></span
+                  >
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+    <p class="shifts__muted"
+      ><ng-container i18n
+        >Click a shift to edit it, a ride to assign it, a day number to open
+        that day, or + for a new shift on that day.</ng-container
+      ></p
+    >
+  }
+
+  <div
+    class="shifts__layout"
+    [class.shifts__layout--single]="mode() === 'month'">
     <section class="shifts__queue">
       <h2 class="shifts__title"
         ><ng-container i18n
@@ -166,45 +270,8 @@
       </ul>
     </section>
 
-    <section class="shifts__board">
-      @if (mode() === 'month') {
-        <h2 class="shifts__title"
-          ><ng-container i18n
-            >{{ monthShown() + '-01' | date: 'MMMM y' }} ·
-            {{ shifts().length }} shifts</ng-container
-          ></h2
-        >
-        @for (g of shiftDays(); track g.date) {
-          <div class="shifts__group">
-            <button
-              type="button"
-              class="shifts__group-title"
-              i18n-title
-              title="Open this day"
-              (click)="changeDay(g.date)">
-              {{ g.date | date: 'EEEE d MMMM' }}
-              <span class="shifts__count">{{ g.shifts.length }}</span>
-            </button>
-            <div class="shifts__cards">
-              @for (s of g.shifts; track s.id) {
-                <app-shift-card
-                  [shift]="s"
-                  [busy]="busyId() === s.id"
-                  (edit)="editShift($event)"
-                  (statusChange)="onStatusChange($event)" />
-              }
-            </div>
-          </div>
-        } @empty {
-          <p class="shifts__muted">
-            @if (loading()) {
-              <ng-container i18n>Loading…</ng-container>
-            } @else {
-              <ng-container i18n>No shifts in this month.</ng-container>
-            }
-          </p>
-        }
-      } @else {
+    @if (mode() === 'day') {
+      <section class="shifts__board">
         <h2 class="shifts__title"
           ><ng-container i18n
             >{{ day() | date: 'EEEE d MMMM' }} ·
@@ -224,8 +291,8 @@
             >
           }
         </div>
-      }
-    </section>
+      </section>
+    }
   </div>
 </div>
 

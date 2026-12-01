@@ -90,3 +90,124 @@
     @apply block text-xs text-ivory-400;
   }
 }
+
+.shifts__layout--single {
+  @apply xl:grid-cols-1;
+}
+
+// Month as a classic calendar: each day with its shifts and the rides still to assign.
+.smonth {
+  @apply overflow-x-auto rounded-sm border border-ink-600 bg-ink-900 transition-opacity;
+
+  &--loading {
+    @apply opacity-60;
+  }
+
+  &__head,
+  &__week {
+    @apply grid min-w-[56rem] grid-cols-7;
+  }
+
+  &__head span {
+    @apply border-b border-ink-600 py-2.5 text-center text-xs font-semibold uppercase tracking-widest text-ivory-300;
+  }
+
+  &__week + &__week {
+    @apply border-t border-ink-700;
+  }
+
+  &__day {
+    @apply flex min-h-[9rem] min-w-0 flex-col gap-1.5 p-2;
+
+    & + & {
+      @apply border-l border-ink-700;
+    }
+
+    &--out {
+      @apply bg-ink-950/60 opacity-50;
+    }
+
+    &--today {
+      @apply bg-gold/[0.08] shadow-[inset_0_0_0_2px] shadow-gold/70;
+
+      .smonth__num {
+        @apply bg-gold text-ink-950;
+      }
+    }
+  }
+
+  &__day-head {
+    @apply flex items-center gap-1.5;
+  }
+
+  &__num {
+    @apply flex h-8 min-w-8 items-center justify-center rounded-full px-1 text-base font-bold tabular-nums text-ivory transition-colors hover:bg-white/10;
+  }
+
+  &__count {
+    @apply text-xs text-ivory-300;
+  }
+
+  &__add {
+    @apply ml-auto flex h-7 w-7 items-center justify-center rounded-sm text-ivory-400 transition-colors hover:bg-gold/15 hover:text-gold;
+
+    app-icon {
+      @apply h-4 w-4;
+    }
+  }
+
+  // One shift: hours and status, driver, car and rides; coloured by status.
+  &__shift {
+    @apply flex w-full min-w-0 flex-col items-center gap-0.5 rounded-md border-2 px-1.5 py-1 text-center text-xs leading-tight transition hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold;
+
+    &--draft {
+      @apply border-dashed border-gold/70 bg-gold/10 text-gold-200;
+    }
+
+    &--sent,
+    &--seen {
+      @apply border-sky-400/60 bg-sky-500/20 text-sky-100;
+    }
+
+    &--confirmed {
+      @apply border-success/70 bg-success/25 text-emerald-50;
+    }
+
+    &--completed {
+      @apply border-ink-500 bg-ink-700 text-ivory-200;
+    }
+
+    &--cancelled {
+      @apply border-danger/50 text-danger/80 line-through;
+    }
+  }
+
+  &__line {
+    @apply flex max-w-full min-w-0 items-center justify-center gap-1;
+
+    app-icon {
+      @apply h-3 w-3 shrink-0;
+    }
+  }
+
+  &__strong {
+    @apply text-[13px] font-semibold;
+  }
+
+  &__tag {
+    @apply rounded-sm bg-black/25 px-1 text-[10px] uppercase tracking-wider;
+  }
+
+  &__truncate {
+    @apply truncate;
+  }
+
+  // A ride with no shift yet.
+  &__ride {
+    @apply flex w-full min-w-0 items-center justify-center gap-1.5 rounded-md border-2 border-warning/70 bg-warning/15 px-1.5 py-1 text-xs text-warning transition hover:bg-warning/25;
+  }
+
+  &__assign {
+    @apply shrink-0 text-[10px] font-semibold uppercase tracking-wider;
+  }
+}

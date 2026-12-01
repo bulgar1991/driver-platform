@@ -1615,6 +1615,9 @@
     "2390676738759991977": "Klicken Sie auf eine Fahrt, um sie zu öffnen, oder auf eine Tageszahl, um den Tag in der Zeitleiste zu sehen. Rechtsklick oder Strg/⌘-Klick wählt Fahrten aus; Esc hebt die Auswahl auf.",
     "3772697779329705643": "{$INTERPOLATION} verfügbar",
     "4501412058615733184": "Ereignis an diesem Tag hinzufügen",
-    "6323640750169368178": "Ereignis hinzufügen"
+    "6323640750169368178": "Ereignis hinzufügen",
+    "8876734978697169110": "{VAR_PLURAL, plural, =1 {1 Schicht} other {{INTERPOLATION} Schichten}}",
+    "7228378531052564799": "Neue Schicht an diesem Tag",
+    "4868116944328342159": "Klicken Sie auf eine Schicht, um sie zu bearbeiten, auf eine Fahrt, um sie zuzuweisen, auf eine Tageszahl, um den Tag zu öffnen, oder auf + für eine neue Schicht an diesem Tag."
   }
 }
