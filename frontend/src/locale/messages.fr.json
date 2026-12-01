@@ -1612,6 +1612,9 @@
     "2114060313770646957": "Avis supprimé.",
     "4776234697049799170": "Tous les trajets de {$INTERPOLATION} · {$INTERPOLATION_1}",
     "6777759696470326904": "Aucun trajet en service ce mois-ci.",
-    "2390676738759991977": "Cliquez sur une course pour l'ouvrir, ou sur un numéro de jour pour voir ce jour sur la timeline. Clic droit ou Ctrl/⌘-clic sélectionne des courses ; Échap annule la sélection."
+    "2390676738759991977": "Cliquez sur une course pour l'ouvrir, ou sur un numéro de jour pour voir ce jour sur la timeline. Clic droit ou Ctrl/⌘-clic sélectionne des courses ; Échap annule la sélection.",
+    "3772697779329705643": "{$INTERPOLATION} disponibles",
+    "4501412058615733184": "Ajouter un événement ce jour-là",
+    "6323640750169368178": "Ajouter un événement"
   }
 }

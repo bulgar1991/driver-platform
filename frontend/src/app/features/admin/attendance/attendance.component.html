@@ -7,6 +7,32 @@
       >
     </div>
     <div class="attendance__tools">
+      <div
+        class="attendance__views"
+        role="group"
+        aria-label="View"
+        i18n-aria-label>
+        <button
+          type="button"
+          class="attendance__view"
+          [class.attendance__view--on]="view() === 'month'"
+          [attr.aria-pressed]="view() === 'month'"
+          (click)="view.set('month')"
+          ><app-icon name="calendar" /><ng-container i18n
+            >Month</ng-container
+          ></button
+        >
+        <button
+          type="button"
+          class="attendance__view"
+          [class.attendance__view--on]="view() === 'table'"
+          [attr.aria-pressed]="view() === 'table'"
+          (click)="view.set('table')"
+          ><app-icon name="grid" /><ng-container i18n
+            >Table</ng-container
+          ></button
+        >
+      </div>
       <a
         appButton
         size="sm"
@@ -147,101 +173,179 @@
     }
   </p>
 
-  <div class="attendance__wrap">
-    <table class="attendance__grid">
-      <thead>
-        <tr>
-          <th class="attendance__person attendance__person--head" scope="col"
-            ><ng-container i18n>Staff member</ng-container></th
-          >
-          @for (day of days(); track day) {
-            <th
-              scope="col"
-              class="attendance__day"
-              [class.attendance__day--weekend]="isWeekend(day)"
-              [class.attendance__day--today]="day === today">
-              <span class="attendance__weekday">{{ day | date: 'EEEEE' }}</span>
-              {{ day | date: 'dd/MM' }}
-            </th>
-          }
-        </tr>
-      </thead>
-      <tbody>
-        @for (p of people(); track p.id) {
-          <tr>
-            <th class="attendance__person" scope="row">
-              <span class="attendance__name"
-                >{{ p.lastName }} {{ p.firstName }}</span
-              >
-              @if (p.employeeNumber || p.jobFunction) {
-                <span class="attendance__sub">{{
-                  p.employeeNumber && p.jobFunction
-                    ? p.employeeNumber + ' · ' + p.jobFunction
-                    : p.employeeNumber || p.jobFunction
-                }}</span>
-              }
-            </th>
-            @for (day of days(); track day) {
-              @let e = entry(p.id, day);
-              @let t = type(e);
-              <td
-                class="attendance__cell"
-                [class.attendance__cell--weekend]="isWeekend(day)"
-                [class.attendance__cell--out]="!employedOn(p, day)">
-                <button
-                  type="button"
-                  class="attendance__cell-button"
-                  [class.attendance__cell-button--partial]="!!e?.startTime"
-                  [style.--event]="t?.color ?? null"
-                  [attr.title]="cellTitle(p, day) || null"
-                  [attr.aria-label]="
-                    p.firstName +
-                    ' ' +
-                    p.lastName +
-                    ', ' +
-                    day +
-                    (t ? ': ' + cellTitle(p, day) : '')
-                  "
-                  [disabled]="!employedOn(p, day)"
-                  (click)="openCell(p, day)"
-                  >{{ t?.code ?? '' }}</button
-                >
-              </td>
-            }
-          </tr>
-        } @empty {
-          <tr>
-            <td class="attendance__empty" [attr.colspan]="days().length + 1">
-              @if (!loading()) {
-                <ng-container i18n
-                  >Nobody to show. Staff come from Drivers; check the filters
-                  above.</ng-container
-                >
-              }
-            </td>
-          </tr>
+  @if (view() === 'month') {
+    <div class="amonth" [class.amonth--loading]="loading()">
+      <div class="amonth__head" aria-hidden="true">
+        @for (d of monthWeeks()[0]; track d.date) {
+          <span>{{ d.date | date: 'EEEE' }}</span>
         }
-      </tbody>
-      @if (people().length) {
-        <tfoot>
+      </div>
+      @for (week of monthWeeks(); track week[0].date) {
+        <div class="amonth__week">
+          @for (d of week; track d.date) {
+            <div
+              class="amonth__day"
+              [class.amonth__day--out]="!d.inRange"
+              [class.amonth__day--weekend]="isWeekend(d.date)"
+              [class.amonth__day--today]="d.date === today">
+              <div class="amonth__day-head">
+                <span class="amonth__num">{{ d.date | date: 'd' }}</span>
+                @if (d.available !== null && people().length) {
+                  <span
+                    class="amonth__available"
+                    [class.amonth__available--low]="
+                      alertBelow() !== null && d.available < alertBelow()!
+                    "
+                    ><ng-container i18n
+                      >{{ d.available }} available</ng-container
+                    ></span
+                  >
+                }
+                @if (d.inRange) {
+                  <button
+                    type="button"
+                    class="amonth__add"
+                    i18n-aria-label
+                    aria-label="Add an event on this day"
+                    i18n-title
+                    title="Add an event on this day"
+                    (click)="openCell(null, d.date)"
+                    ><app-icon name="plus"
+                  /></button>
+                }
+              </div>
+              @if (d.events.length) {
+                <ul class="amonth__events">
+                  @for (e of d.events; track e.entry.id) {
+                    <li>
+                      <button
+                        type="button"
+                        class="amonth__event"
+                        [class.amonth__event--partial]="!!e.entry.startTime"
+                        [style.--event]="e.type.color"
+                        [attr.title]="eventTitle(e)"
+                        (click)="openCell(e.person, d.date)">
+                        <span class="amonth__code">{{ e.type.code }}</span>
+                        <span class="amonth__who"
+                          >{{ e.person.lastName }}
+                          {{ e.person.firstName.charAt(0) }}.</span
+                        >
+                        @if (e.entry.startTime) {
+                          <span class="amonth__time"
+                            >{{ shortTime(e.entry.startTime) }}–{{
+                              shortTime(e.entry.endTime)
+                            }}</span
+                          >
+                        }
+                      </button>
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="attendance__wrap">
+      <table class="attendance__grid">
+        <thead>
           <tr>
-            <th class="attendance__person" scope="row"
-              ><ng-container i18n>Available</ng-container></th
+            <th class="attendance__person attendance__person--head" scope="col"
+              ><ng-container i18n>Staff member</ng-container></th
             >
-            @for (n of available(); track $index) {
-              <td
-                class="attendance__total"
-                [class.attendance__total--low]="
-                  alertBelow() !== null && n < alertBelow()!
-                ">
-                {{ n }}
-              </td>
+            @for (day of days(); track day) {
+              <th
+                scope="col"
+                class="attendance__day"
+                [class.attendance__day--weekend]="isWeekend(day)"
+                [class.attendance__day--today]="day === today">
+                <span class="attendance__weekday">{{
+                  day | date: 'EEEEE'
+                }}</span>
+                {{ day | date: 'dd/MM' }}
+              </th>
             }
           </tr>
-        </tfoot>
-      }
-    </table>
-  </div>
+        </thead>
+        <tbody>
+          @for (p of people(); track p.id) {
+            <tr>
+              <th class="attendance__person" scope="row">
+                <span class="attendance__name"
+                  >{{ p.lastName }} {{ p.firstName }}</span
+                >
+                @if (p.employeeNumber || p.jobFunction) {
+                  <span class="attendance__sub">{{
+                    p.employeeNumber && p.jobFunction
+                      ? p.employeeNumber + ' · ' + p.jobFunction
+                      : p.employeeNumber || p.jobFunction
+                  }}</span>
+                }
+              </th>
+              @for (day of days(); track day) {
+                @let e = entry(p.id, day);
+                @let t = type(e);
+                <td
+                  class="attendance__cell"
+                  [class.attendance__cell--weekend]="isWeekend(day)"
+                  [class.attendance__cell--out]="!employedOn(p, day)">
+                  <button
+                    type="button"
+                    class="attendance__cell-button"
+                    [class.attendance__cell-button--partial]="!!e?.startTime"
+                    [style.--event]="t?.color ?? null"
+                    [attr.title]="cellTitle(p, day) || null"
+                    [attr.aria-label]="
+                      p.firstName +
+                      ' ' +
+                      p.lastName +
+                      ', ' +
+                      day +
+                      (t ? ': ' + cellTitle(p, day) : '')
+                    "
+                    [disabled]="!employedOn(p, day)"
+                    (click)="openCell(p, day)"
+                    >{{ t?.code ?? '' }}</button
+                  >
+                </td>
+              }
+            </tr>
+          } @empty {
+            <tr>
+              <td class="attendance__empty" [attr.colspan]="days().length + 1">
+                @if (!loading()) {
+                  <ng-container i18n
+                    >Nobody to show. Staff come from Drivers; check the filters
+                    above.</ng-container
+                  >
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+        @if (people().length) {
+          <tfoot>
+            <tr>
+              <th class="attendance__person" scope="row"
+                ><ng-container i18n>Available</ng-container></th
+              >
+              @for (n of available(); track $index) {
+                <td
+                  class="attendance__total"
+                  [class.attendance__total--low]="
+                    alertBelow() !== null && n < alertBelow()!
+                  ">
+                  {{ n }}
+                </td>
+              }
+            </tr>
+          </tfoot>
+        }
+      </table>
+    </div>
+  }
 
   <div class="attendance__bottom">
     <section class="attendance__legend" aria-labelledby="legend-title">
@@ -306,11 +410,32 @@
   (dialogClosed)="editing.set(null)">
   @if (editing(); as cell) {
     <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-      <app-dialog [title]="cell.person.firstName + ' ' + cell.person.lastName">
+      <app-dialog
+        [title]="
+          cell.person
+            ? cell.person.firstName + ' ' + cell.person.lastName
+            : addTitle
+        ">
         @if (formError(); as message) {
           <p class="alert alert--error" role="alert">{{ message }}</p>
         }
         <div class="attendance__form">
+          @if (!cell.person) {
+            <mat-form-field class="attendance__form-wide">
+              <mat-label i18n>Staff member</mat-label>
+              <mat-select
+                placeholder="Choose…"
+                i18n-placeholder="@@selectPlaceholderChoose"
+                formControlName="driverId">
+                @for (p of employedPeople(cell.date); track p.id) {
+                  <mat-option [value]="p.id"
+                    >{{ p.lastName }} {{ p.firstName }}</mat-option
+                  >
+                }
+              </mat-select>
+              <mat-error>{{ text.required }}</mat-error>
+            </mat-form-field>
+          }
           <mat-form-field class="attendance__form-wide">
             <mat-label i18n>Event</mat-label>
             <mat-select

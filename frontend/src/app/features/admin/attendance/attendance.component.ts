@@ -41,6 +41,7 @@ import {
   isWeekend,
   monthOf,
   shortTime,
+  weekday,
 } from './attendance-utils'
 import { DatePickerDirective } from '@/shared/components/date-picker'
 
@@ -49,9 +50,24 @@ const MAX_DAYS = 62
 const THRESHOLD_KEY = 'attendance.alertBelow'
 
 interface CellEdit {
-  person: AttendancePerson
+  /** Null when adding from the month grid: the person is picked in the form. */
+  person: AttendancePerson | null
   date: string
   entry: AttendanceEntry | null
+}
+
+interface MonthEvent {
+  person: AttendancePerson
+  entry: AttendanceEntry
+  type: AttendanceType
+}
+
+interface MonthDay {
+  date: string
+  /** Inside the chosen period (the grid fills whole weeks). */
+  inRange: boolean
+  events: MonthEvent[]
+  available: number | null
 }
 
 /**
@@ -86,6 +102,9 @@ export class AttendanceComponent implements OnInit {
   protected readonly manageTitle = $localize`Attendance events`
   protected readonly contractTypes = CONTRACT_TYPES
   protected readonly isAdmin = inject(AuthService).hasRole('Admin')
+  protected readonly addTitle = $localize`Add an event`
+  /** Month: a classic calendar with every event in its day; Table: one row per person. */
+  protected readonly view = signal<'month' | 'table'>('month')
   private readonly api = inject(AttendanceService)
   private readonly fb = inject(FormBuilder).nonNullable
 
@@ -154,11 +173,54 @@ export class AttendanceComponent implements OnInit {
     )
   })
 
+  /** The period as whole weeks, Monday → Sunday, each day with every event of the people shown. */
+  protected readonly monthWeeks = computed<MonthDay[][]>(() => {
+    const from = this.from()
+    const to = this.to()
+    const index = new Map(this.days().map((d, i) => [d, i]))
+    const available = this.available()
+    const types = this.typeById()
+    const people = this.people()
+    const weeks: MonthDay[][] = []
+    let d = addDays(from, -((weekday(from) + 6) % 7))
+    while (d <= to) {
+      const week: MonthDay[] = []
+      for (let i = 0; i < 7; i++, d = addDays(d, 1)) {
+        const inRange = d >= from && d <= to
+        const events: MonthEvent[] = []
+        if (inRange) {
+          for (const person of people) {
+            const entry = this.entry(person.id, d)
+            const type = entry ? types.get(entry.typeId) : undefined
+            if (entry && type) {
+              events.push({ person, entry, type })
+            }
+          }
+          events.sort(
+            (a, b) =>
+              a.type.sortOrder - b.type.sortOrder ||
+              a.person.lastName.localeCompare(b.person.lastName)
+          )
+        }
+        const at = index.get(d)
+        week.push({
+          date: d,
+          inRange,
+          events,
+          available: at === undefined ? null : available[at],
+        })
+      }
+      weeks.push(week)
+    }
+    return weeks
+  })
+
   // Day editor
   protected readonly editing = signal<CellEdit | null>(null)
   protected readonly saving = signal(false)
   protected readonly formError = signal<string | null>(null)
   protected readonly form = this.fb.group({
+    driverId: ['', Validators.required],
     typeId: ['', Validators.required],
     from: ['', Validators.required],
     to: ['', Validators.required],
@@ -208,6 +270,11 @@ export class AttendanceComponent implements OnInit {
     return `${t.name}${times}${e.notes ? ' · ' + e.notes : ''}`
   }
 
+  protected eventTitle(e: MonthEvent): string {
+    return `${e.person.firstName} ${e.person.lastName}: ${this.cellTitle(e.person, e.entry.date)}`
+  }
+
+  protected readonly shortTime = shortTime
   protected readonly isWeekend = isWeekend
   protected readonly employedOn = employedOn
 
@@ -251,10 +318,16 @@ export class AttendanceComponent implements OnInit {
     }
   }
 
-  protected openCell(person: AttendancePerson, date: string): void {
-    const entry = this.entry(person.id, date)
+  /** People who can get an event on that day (for adding from the month grid). */
+  protected employedPeople(date: string): AttendancePerson[] {
+    return this.people().filter(p => employedOn(p, date))
+  }
+
+  protected openCell(person: AttendancePerson | null, date: string): void {
+    const entry = person ? this.entry(person.id, date) : null
     this.formError.set(null)
     this.form.reset({
+      driverId: person?.id ?? '',
       typeId: entry?.typeId ?? this.types()[0]?.id ?? '',
       from: date,
       to: date,
@@ -276,7 +349,7 @@ export class AttendanceComponent implements OnInit {
     const v = this.form.getRawValue()
     this.run(
       this.api.set({
-        driverId: cell.person.id,
+        driverId: v.driverId,
         typeId: v.typeId,
         from: v.from,
         to: v.to,
@@ -292,8 +365,8 @@ export class AttendanceComponent implements OnInit {
   protected clear(): void {
     const cell = this.editing()
     const v = this.form.getRawValue()
-    if (cell && v.from && v.to) {
-      this.run(this.api.clear(cell.person.id, v.from, v.to))
+    if (cell && v.driverId && v.from && v.to) {
+      this.run(this.api.clear(v.driverId, v.from, v.to))
     }
   }
 

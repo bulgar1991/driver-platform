@@ -1612,6 +1612,9 @@
     "2114060313770646957": "Bewertung gelöscht.",
     "4776234697049799170": "Alle Fahrten im {$INTERPOLATION} · {$INTERPOLATION_1}",
     "6777759696470326904": "Keine Fahrten in Schichten in diesem Monat.",
-    "2390676738759991977": "Klicken Sie auf eine Fahrt, um sie zu öffnen, oder auf eine Tageszahl, um den Tag in der Zeitleiste zu sehen. Rechtsklick oder Strg/⌘-Klick wählt Fahrten aus; Esc hebt die Auswahl auf."
+    "2390676738759991977": "Klicken Sie auf eine Fahrt, um sie zu öffnen, oder auf eine Tageszahl, um den Tag in der Zeitleiste zu sehen. Rechtsklick oder Strg/⌘-Klick wählt Fahrten aus; Esc hebt die Auswahl auf.",
+    "3772697779329705643": "{$INTERPOLATION} verfügbar",
+    "4501412058615733184": "Ereignis an diesem Tag hinzufügen",
+    "6323640750169368178": "Ereignis hinzufügen"
   }
 }
