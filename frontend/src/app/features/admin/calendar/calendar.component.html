@@ -271,7 +271,7 @@
                 </button>
                 @if (d.inMonth) {
                   <ul class="month__rides">
-                    @for (r of d.rides.slice(0, monthChips); track r.id) {
+                    @for (r of d.rides; track r.id) {
                       <li>
                         <button
                           type="button"
@@ -298,16 +298,6 @@
                       </li>
                     }
                   </ul>
-                  @if (d.rides.length > monthChips) {
-                    <button
-                      type="button"
-                      class="month__more"
-                      (click)="openDay(d.date)"
-                      ><ng-container i18n
-                        >+{{ d.rides.length - monthChips }} more</ng-container
-                      ></button
-                    >
-                  }
                   @if (d.revenue) {
                     <span class="month__revenue"
                       >{{ d.revenue | number: '1.0-0' }}

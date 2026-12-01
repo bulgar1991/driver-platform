@@ -416,7 +416,6 @@
     "1779552786277618671": "Distance",
     "3073303595526332296": "Open this day",
     "6728038829831657375": "{VAR_PLURAL, plural, =1 {1 ride} other {{INTERPOLATION} rides}}",
-    "6025275430560167531": "+{$INTERPOLATION} more",
     "2390676738759991977": "Click a ride to open it, or a day number to see that day on the timeline. Right-click or Ctrl/⌘-click selects rides; Esc clears the selection.",
     "649712039422619235": "Select every ride of this row",
     "5420735785370758586": "No rows to show.",

@@ -83,9 +83,6 @@ const MIN_BAR: Record<Period, number> = {
   month: 104,
 }
 
-/** Rides listed in a day box of the month grid before "+n more". */
-const MONTH_CHIPS = 4
-
 interface MonthDay {
   date: string
   inMonth: boolean
@@ -290,7 +287,6 @@ export class CalendarComponent implements OnInit {
   protected readonly monthGrid = computed(
     () => this.period() === 'month' && this.mode() === 'timeline'
   )
-  protected readonly monthChips = MONTH_CHIPS
   protected readonly monthWeeks = computed<MonthDay[][]>(() => {
     const { from, to } = this.range()
     const byDay = new Map<string, CalendarRide[]>()
