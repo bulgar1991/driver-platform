@@ -18,17 +18,17 @@ public sealed class DashboardService(IAppDbContext db, TimeProvider clock) : IDa
         var today = DateOnly.FromDateTime(OfficeTime.ToLocal(now));
         var dayStart = OfficeTime.ToUtc(today.ToDateTime(TimeOnly.MinValue))!.Value;
         var dayEnd = OfficeTime.ToUtc(today.AddDays(1).ToDateTime(TimeOnly.MinValue))!.Value;
-        var horizon = now.AddHours(48);
+        // Rides to assign: from today to the end of this month, nothing from earlier days.
+        var monthEnd = OfficeTime.ToUtc(new DateOnly(today.Year, today.Month, 1).AddMonths(1).ToDateTime(TimeOnly.MinValue))!.Value;
 
         var todays = db.Bookings.Where(b => b.PickupAt >= dayStart && b.PickupAt < dayEnd
             && b.Status != BookingStatus.AwaitingPayment && b.Status != BookingStatus.Cancelled);
-        var unassigned = db.Bookings.Where(b => b.Status == BookingStatus.New && b.AssignmentId == null && b.PickupAt < horizon);
+        var unassigned = db.Bookings.Where(b => b.Status == BookingStatus.New && b.AssignmentId == null && b.PickupAt >= dayStart && b.PickupAt < monthEnd);
 
         var nextUnassigned = await unassigned
             .Include(b => b.Client)
             .Include(b => b.Partner)
             .OrderBy(b => b.PickupAt)
-            .Take(10)
             .ToListAsync(cancellationToken);
 
         var drivers = await db.Drivers.AsNoTracking().Include(d => d.Documents).Where(d => d.IsActive).ToListAsync(cancellationToken);

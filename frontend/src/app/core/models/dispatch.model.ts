@@ -187,7 +187,7 @@ export interface Dashboard {
   todayRides: number
   todayCompleted: number
   inProgress: number
-  unassignedNext48h: number
+  unassignedThisMonth: number
   awaitingPayment: number
   shiftsToConfirm: number
   nextUnassigned: BookingListItem[]

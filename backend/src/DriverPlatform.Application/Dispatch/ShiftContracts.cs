@@ -71,7 +71,7 @@ public sealed record DashboardResponse(
     int TodayRides,
     int TodayCompleted,
     int InProgress,
-    int UnassignedNext48h,
+    int UnassignedThisMonth,
     int AwaitingPayment,
     int ShiftsToConfirm,
     IReadOnlyList<BookingListItem> NextUnassigned,

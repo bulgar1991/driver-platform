@@ -377,13 +377,31 @@ public sealed class DispatchApiTests
         using var factory = new ApiFactory();
         var staff = await factory.CreateDispatcherClientAsync();
         await staff.PostAsJsonAsync("/api/admin/drivers", Driver("+393400000005", nccExpiry: Today().AddDays(10)), TestData.Json);
-        var soon = TestData.Trip() with { PickupAt = OfficeTime.ToLocal(DateTimeOffset.UtcNow).AddHours(5) };
-        await factory.CreateClient().BookAndPayAsync(soon);
+        // Today (later), an earlier day and next month: only today's ride is still to assign.
+        var client = factory.CreateClient();
+        var today = await client.BookAndPayAsync();
+        var past = await client.BookAndPayAsync();
+        var nextMonth = await client.BookAndPayAsync();
+        var officeToday = DateOnly.FromDateTime(OfficeTime.ToLocal(DateTimeOffset.UtcNow));
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            async Task Move(string reference, DateTimeOffset at)
+            {
+                var booking = await db.Bookings.SingleAsync(b => b.Reference == reference);
+                booking.PickupAt = at;
+            }
+            await Move(today.Reference, OfficeTime.ToUtc(officeToday.ToDateTime(new TimeOnly(23, 59)))!.Value);
+            await Move(past.Reference, OfficeTime.ToUtc(officeToday.AddDays(-1).ToDateTime(new TimeOnly(12, 0)))!.Value);
+            var nextMonthDay = new DateOnly(officeToday.Year, officeToday.Month, 1).AddMonths(1);
+            await Move(nextMonth.Reference, OfficeTime.ToUtc(nextMonthDay.ToDateTime(new TimeOnly(12, 0)))!.Value);
+            await db.SaveChangesAsync();
+        }
 
         var dashboard = await staff.GetFromJsonAsync<DashboardResponse>("/api/admin/dashboard", TestData.Json);
 
-        Assert.Equal(1, dashboard!.UnassignedNext48h);
-        Assert.Single(dashboard.NextUnassigned);
+        Assert.Equal(1, dashboard!.UnassignedThisMonth);
+        Assert.Equal(today.Reference, Assert.Single(dashboard.NextUnassigned).Reference);
         var alert = Assert.Single(dashboard.DocumentAlerts);
         Assert.Equal("NCC licence", alert.Document);
         Assert.False(alert.Expired);

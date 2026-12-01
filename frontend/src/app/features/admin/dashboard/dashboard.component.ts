@@ -45,11 +45,11 @@ export class DashboardComponent {
     }
     return [
       {
-        label: $localize`To assign (next 48 h)`,
-        value: d.unassignedNext48h,
+        label: $localize`To assign (this month)`,
+        value: d.unassignedThisMonth,
         link: '/admin/bookings',
         query: { unassigned: '1' },
-        alert: d.unassignedNext48h > 0,
+        alert: d.unassignedThisMonth > 0,
       },
       {
         label: $localize`Rides today`,

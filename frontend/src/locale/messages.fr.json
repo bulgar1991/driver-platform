@@ -410,13 +410,11 @@
     "4146830966635061119": "Bienvenue,",
     "7113676375700236561": "Prochains trajets à attribuer",
     "399507695316840119": "{$INTERPOLATION} · {$INTERPOLATION_1} pass.",
-    "546290719258422292": "Chaque trajet des 48 prochaines heures a un chauffeur.",
     "278491772013673703": "Planifier les services →",
     "3480927732661755754": "Documents arrivant à échéance",
     "464749780222721589": "Expiré",
     "7600057869675599443": "Expire bientôt",
     "7644519080700615722": "Aucun document n'expire dans les 30 prochains jours.",
-    "3516367624448169805": "À attribuer (48 h à venir)",
     "7032109874359968307": "Trajets du jour",
     "5867013097734319311": "En route",
     "2098360526954679110": "Terminés aujourd'hui",
@@ -1629,6 +1627,8 @@
     "321379621919255045": "Texte copié.",
     "3698357436792397387": "Nouveaux clients",
     "7387635272539030076": "nouveau",
-    "6396270134232197895": "Chaque jour liste les clients qui voyagent ce jour-là. Or : leur première course avec nous ; bleu : réservé via un partenaire. Cliquez sur un client pour ouvrir sa fiche."
+    "6396270134232197895": "Chaque jour liste les clients qui voyagent ce jour-là. Or : leur première course avec nous ; bleu : réservé via un partenaire. Cliquez sur un client pour ouvrir sa fiche.",
+    "5388256227963338720": "Chaque course d'aujourd'hui à la fin du mois a un chauffeur.",
+    "6231831394559983732": "À attribuer (ce mois-ci)"
   }
 }

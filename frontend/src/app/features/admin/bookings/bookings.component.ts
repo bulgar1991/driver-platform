@@ -279,8 +279,14 @@ export class BookingsComponent {
           this.view.set('list')
         }
         if (unassigned) {
+          // The same rides as the dashboard: today to the end of the month.
+          const today = todayInOffice()
+          const [y, m] = today.split('-').map(Number)
+          const monthEnd = new Date(Date.UTC(y, m, 0))
+            .toISOString()
+            .slice(0, 10)
           this.filters.patchValue(
-            { unassigned: true, from: todayInOffice(), to: todayInOffice(2) },
+            { unassigned: true, from: today, to: monthEnd },
             { emitEvent: false }
           )
         }
