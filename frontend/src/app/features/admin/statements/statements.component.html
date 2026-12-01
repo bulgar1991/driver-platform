@@ -235,57 +235,6 @@
         </tbody>
       </table>
     </div>
-
-    <h2 class="stm__grid-title" i18n>Partner rides by day</h2>
-    <div class="smg" [class.smg--loading]="loading()">
-      <div class="smg__head" aria-hidden="true">
-        @for (day of monthWeeks()[0]; track day.date) {
-          <span>{{ day.date | date: 'EEEE' }}</span>
-        }
-      </div>
-      @for (week of monthWeeks(); track week[0].date) {
-        <div class="smg__week">
-          @for (day of week; track day.date) {
-            <div
-              class="smg__day"
-              [class.smg__day--out]="!day.inMonth"
-              [class.smg__day--today]="day.date === today">
-              <div class="smg__day-head">
-                <span class="smg__num">{{ day.date | date: 'd' }}</span>
-                @if (day.rides.length) {
-                  <span class="smg__count">{{ day.rides.length }}</span>
-                  <span class="smg__revenue"
-                    >{{ d.currency }} {{ day.revenue | number: '1.0-0' }}</span
-                  >
-                }
-              </div>
-              @for (r of day.rides; track r.bookingId) {
-                <button
-                  type="button"
-                  class="smg__ride smg__ride--{{ rideTone(r) }}"
-                  [class.smg__ride--cancelled]="r.status === 'Cancelled'"
-                  [attr.title]="rideTitle(r)"
-                  (click)="openRide(r)">
-                  <span class="smg__line">
-                    <strong>{{ r.pickupLocal | date: 'HH:mm' }}</strong>
-                    <span class="smg__truncate">{{ r.partnerName }}</span>
-                  </span>
-                  <span class="smg__line smg__sub">
-                    <span class="smg__truncate">{{ r.reference }}</span>
-                    ·
-                    <span>{{ r.price | number: '1.0-0' }}</span>
-                  </span>
-                </button>
-              }
-            </div>
-          }
-        </div>
-      }
-    </div>
-    <p class="stm__grid-hint" i18n
-      >Rides are coloured like their partner's statement (not issued, issued,
-      sent, overdue, paid). Click a ride to open it in its statement.</p
-    >
   } @else if (error()) {
     <p class="stm__error">{{ error() }}</p>
   } @else {

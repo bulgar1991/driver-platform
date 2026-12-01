@@ -252,10 +252,6 @@ public sealed class PartnerApiTests
         Assert.Equal((StatementStatus.NotIssued, 1, 1), (row.Status, row.Rides, row.Cancelled));
         Assert.Equal((first.TotalPrice, commission, first.TotalPrice - commission), (row.Revenue, row.Commission, row.Net));
         Assert.Equal((1, row.Net), (month.Totals.NotIssued, month.Totals.ToIssue));
-        // The month calendar: every partner ride, the cancelled one at no charge.
-        Assert.Equal(2, month.Rides.Count);
-        Assert.All(month.Rides, r => Assert.Equal(row.PartnerId, r.PartnerId));
-        Assert.Equal(first.TotalPrice, month.Rides.Sum(r => r.Price));
         var draft = await s.Admin.GetByteArrayAsync($"{url}/pdf");
         Assert.Equal("%PDF", System.Text.Encoding.ASCII.GetString(draft, 0, 4));
 

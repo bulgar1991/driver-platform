@@ -1,4 +1,4 @@
-import { DatePipe, LowerCasePipe } from '@angular/common'
+import { DatePipe } from '@angular/common'
 import {
   ChangeDetectionStrategy,
   Component,
@@ -19,10 +19,6 @@ import {
   distinctUntilChanged,
   filter,
   finalize,
-  forkJoin,
-  map,
-  Observable,
-  of,
   Subject,
   switchMap,
 } from 'rxjs'
@@ -47,16 +43,6 @@ import { BookingDetailComponent } from '@/features/admin/bookings/booking-detail
 import { DatePickerDirective } from '@/shared/components/date-picker'
 
 const PAGE_SIZE = 50
-/** Biggest page the API gives: the month view reads them all. */
-const MONTH_PAGE = 200
-
-interface MonthDay {
-  date: string
-  inMonth: boolean
-  messages: MessageItem[]
-  failed: number
-}
-
 interface Preset {
   key: string
   label: string
@@ -84,7 +70,6 @@ export const MESSAGE_KIND_LABEL: Record<NotificationKind, string> = {
   imports: [
     DatePickerDirective,
     DatePipe,
-    LowerCasePipe,
     RouterLink,
     MatFormField,
     MatLabel,
@@ -170,47 +155,6 @@ export class MessagesComponent implements OnInit {
   /** A booking opened from a row, in the side panel. */
   protected readonly bookingId = signal<string | null>(null)
 
-  /** Month: a classic calendar of the month; List: the log with dates and pages. */
-  protected readonly view = signal<'month' | 'list'>('list')
-  protected readonly monthShown = signal(todayInOffice().slice(0, 7))
-  private readonly monthRange = computed(() => {
-    const month = this.monthShown()
-    const [y, m] = month.split('-').map(Number)
-    const last = new Date(Date.UTC(y, m, 0)).getUTCDate()
-    return {
-      from: `${month}-01`,
-      to: `${month}-${String(last).padStart(2, '0')}`,
-    }
-  })
-  protected readonly monthWeeks = computed<MonthDay[][]>(() => {
-    const { from, to } = this.monthRange()
-    const byDay = new Map<string, MessageItem[]>()
-    for (const m of [...(this.list()?.items ?? [])].sort((a, b) =>
-      a.sentLocal.localeCompare(b.sentLocal)
-    )) {
-      const d = m.sentLocal.slice(0, 10)
-      byDay.set(d, [...(byDay.get(d) ?? []), m])
-    }
-    const weekday = new Date(from + 'T00:00:00Z').getUTCDay()
-    const weeks: MonthDay[][] = []
-    let d = addDays(from, -((weekday + 6) % 7))
-    while (d <= to) {
-      const week: MonthDay[] = []
-      for (let i = 0; i < 7; i++, d = addDays(d, 1)) {
-        const inMonth = d >= from && d <= to
-        const messages = inMonth ? (byDay.get(d) ?? []) : []
-        week.push({
-          date: d,
-          inMonth,
-          messages,
-          failed: messages.filter(m => m.status === 'Failed').length,
-        })
-      }
-      weeks.push(week)
-    }
-    return weeks
-  })
-
   /** The message opened in the side panel. */
   protected readonly openId = signal<number | null>(null)
   protected readonly detail = signal<MessageDetail | null>(null)
@@ -233,13 +177,6 @@ export class MessagesComponent implements OnInit {
 
   ngOnInit(): void {
     const p = this.route.snapshot.queryParamMap
-    if (p.get('view') === 'month' && !p.get('from')) {
-      this.view.set('month')
-    }
-    const month = p.get('month')
-    if (month && /^\d{4}-\d{2}$/.test(month)) {
-      this.monthShown.set(month)
-    }
     const fallback = this.presets[2].range()
     this.from.set(p.get('from') ?? fallback.from)
     this.to.set(p.get('to') ?? fallback.to)
@@ -259,40 +196,6 @@ export class MessagesComponent implements OnInit {
         this.reload()
       })
     this.load()
-  }
-
-  protected setView(view: 'month' | 'list'): void {
-    if (view === this.view()) return
-    if (view === 'list') {
-      const r = this.monthRange()
-      this.from.set(r.from)
-      this.to.set(r.to)
-    } else {
-      this.monthShown.set((this.from() || this.today).slice(0, 7))
-    }
-    this.view.set(view)
-    this.reload()
-  }
-
-  protected shiftMonth(step: number): void {
-    const [y, m] = this.monthShown().split('-').map(Number)
-    this.monthShown.set(
-      new Date(Date.UTC(y, m - 1 + step, 1)).toISOString().slice(0, 7)
-    )
-    this.reload()
-  }
-
-  protected thisMonth(): void {
-    this.monthShown.set(this.today.slice(0, 7))
-    this.reload()
-  }
-
-  /** From the month grid to the list of that day. */
-  protected openDay(day: string): void {
-    this.from.set(day)
-    this.to.set(day)
-    this.view.set('list')
-    this.reload()
   }
 
   /** Opens the side panel with everything about the message. */
@@ -446,37 +349,17 @@ export class MessagesComponent implements OnInit {
   }
 
   private query(): MessageQuery {
-    const month = this.view() === 'month'
     return {
-      ...(month ? this.monthRange() : { from: this.from(), to: this.to() }),
+      from: this.from(),
+      to: this.to(),
       search: this.search().trim(),
       audience: this.audience(),
       channel: this.channel(),
       status: this.status(),
       kind: this.kind(),
-      page: month ? 1 : this.page(),
-      pageSize: month ? MONTH_PAGE : PAGE_SIZE,
+      page: this.page(),
+      pageSize: PAGE_SIZE,
     }
-  }
-
-  /** Every page of the query as one list (the month view shows the whole month). */
-  private allPages(q: MessageQuery): Observable<MessageList> {
-    return this.api.list(q).pipe(
-      switchMap(first => {
-        const pages = Math.ceil(first.total / MONTH_PAGE)
-        if (pages <= 1) return of(first)
-        return forkJoin(
-          Array.from({ length: pages - 1 }, (_, i) =>
-            this.api.list({ ...q, page: i + 2 })
-          )
-        ).pipe(
-          map(rest => ({
-            ...first,
-            items: [first, ...rest].flatMap(l => l.items),
-          }))
-        )
-      })
-    )
   }
 
   private reload(): void {
@@ -489,10 +372,8 @@ export class MessagesComponent implements OnInit {
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: {
-        view: this.view() === 'month' ? 'month' : null,
-        month: this.view() === 'month' ? this.monthShown() : null,
-        from: this.view() === 'month' ? null : q.from,
-        to: this.view() === 'month' ? null : q.to,
+        from: q.from,
+        to: q.to,
         search: q.search || null,
         audience: q.audience === 'Any' ? null : q.audience,
         channel: q.channel,
@@ -503,7 +384,8 @@ export class MessagesComponent implements OnInit {
     })
     this.loading.set(true)
     this.error.set(null)
-    ;(this.view() === 'month' ? this.allPages(q) : this.api.list(q))
+    this.api
+      .list(q)
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: l => this.list.set(l),
