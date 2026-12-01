@@ -63,8 +63,8 @@ public sealed class DriverAdminService(IAppDbContext db, IDriverLinks links, IIm
     private async Task<Dictionary<Guid, Stats>> StatsAsync(List<Guid> ids, CancellationToken cancellationToken)
     {
         var ratings = await db.Reviews.AsNoTracking()
-            .Where(r => ids.Contains(r.DriverId) && r.Rating != null)
-            .GroupBy(r => r.DriverId)
+            .Where(r => r.DriverId != null && ids.Contains(r.DriverId.Value) && r.Rating != null)
+            .GroupBy(r => r.DriverId!.Value)
             .Select(g => new { DriverId = g.Key, Average = g.Average(r => (double)r.Rating!), Count = g.Count() })
             .ToListAsync(cancellationToken);
         var rides = await db.Bookings.AsNoTracking()

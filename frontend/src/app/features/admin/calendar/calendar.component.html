@@ -5,7 +5,13 @@
       [from]="range().from"
       [to]="range().to"
       [today]="today"
+      [busy]="busyDays()"
+      (monthShown)="loadBusy($event)"
       (picked)="goTo($event)" />
+    <p class="cal__busy-hint">
+      <span class="cal__busy-dot"></span>
+      <ng-container i18n>Days with rides</ng-container>
+    </p>
 
     <div class="cal__block">
       <p class="cal__label" i18n>Period</p>
@@ -522,7 +528,7 @@
 
 <ng-template
   [appDialogOpen]="editorOpen()"
-  dialogWidth="44rem"
+  dialogWidth="76rem"
   (dialogClosed)="editorOpen.set(false)">
   <app-dialog [title]="editingShift() ? tx.editShift : tx.newShift">
     @if (editorOpen()) {

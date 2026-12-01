@@ -247,6 +247,26 @@ export class MessagesComponent implements OnInit {
     )
   }
 
+  /**
+   * While WhatsApp Business is not connected: opens the office's own WhatsApp on the recipient's
+   * number with the message written out; pressing Send there is the only step left.
+   */
+  protected openWhatsApp(m: MessageItem): void {
+    // Opened on the click itself, so the browser does not block it as a pop-up.
+    const tab = window.open('', '_blank')
+    this.api.whatsApp(m.id).subscribe({
+      next: w => {
+        const url = `https://wa.me/${w.phone}?text=${encodeURIComponent(w.text)}`
+        if (tab) tab.location.href = url
+        else window.location.href = url
+      },
+      error: err => {
+        tab?.close()
+        this.toast.error(problemMessage(err))
+      },
+    })
+  }
+
   protected resend(m: MessageItem): void {
     const who = this.isDriverMessage(m) ? m.driverName : m.clientName
     this.dialog

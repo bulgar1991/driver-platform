@@ -175,4 +175,7 @@ internal sealed partial class EnglishTexts
     public override string TariffNotFound => "Tariff not found.";
     public override string LastTariff => "At least one tariff must stay on the site.";
     public override string TariffNameRequired => "Enter the tariff's name in English.";
+    public override string AuthorRequired => "Enter who wrote the review.";
+    public override string ReviewNotFound => "Review not found.";
+    public override string ClientReviewLocked => "A client's own review cannot be changed; only reviews added by the office can.";
 }

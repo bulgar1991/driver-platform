@@ -20,6 +20,13 @@ export class AdminMessagesService {
     return this.http.get<MessageList>(this.url, { params })
   }
 
+  /** The message written out, to send from the office's own WhatsApp (wa.me). */
+  whatsApp(id: number): Observable<{ phone: string; text: string }> {
+    return this.http.get<{ phone: string; text: string }>(
+      `${this.url}/${id}/whatsapp`
+    )
+  }
+
   resend(id: number): Observable<void> {
     return this.http.post<void>(`${this.url}/${id}/resend`, null)
   }

@@ -35,12 +35,25 @@ const booking: BookingListItem = {
 
 const availability: Availability = {
   drivers: [
-    { id: 'd2', name: 'Giulia Ferrari', available: true, problems: [] },
+    {
+      id: 'd2',
+      name: 'Giulia Ferrari',
+      available: true,
+      problems: [],
+      phone: '+39 340 0000002',
+      email: null,
+      languages: ['it', 'en'],
+      notes: null,
+    },
     {
       id: 'd1',
       name: 'Marco Bianchi',
       available: false,
       problems: ['Already on another shift at this time'],
+      phone: '+39 340 0000001',
+      email: 'marco@drivers.test',
+      languages: ['it'],
+      notes: null,
     },
   ],
   vehicles: [
@@ -51,6 +64,11 @@ const availability: Availability = {
       category: 'Sedan',
       available: true,
       problems: [],
+      color: 'Black',
+      seats: 3,
+      luggageCapacity: 3,
+      childSeatsAvailable: 1,
+      extras: ['automatic'],
     },
   ],
 }
@@ -98,6 +116,23 @@ describe('ShiftEditorComponent', () => {
     })
     request.flush({ shift: { id: 's1' }, warnings: [] })
     expect(saved).toHaveBeenCalled()
+  })
+
+  it('sums up the chosen rides and shows the driver and car details', () => {
+    const fixture = TestBed.createComponent(ShiftEditorComponent)
+    fixture.componentRef.setInput('candidates', [booking])
+    fixture.componentRef.setInput('preselected', ['b1'])
+    fixture.detectChanges()
+    http
+      .expectOne(r => r.url === '/api/admin/shifts/availability')
+      .flush(availability)
+    fixture.detectChanges()
+
+    const text: string = fixture.nativeElement.textContent
+    expect(text).toContain('09:00 – 09:18')
+    expect(text).toContain('13.5 km')
+    expect(text).toContain('+39 340 0000002')
+    expect(text).toContain('GA123BC')
   })
 
   it('shows why a driver is not available', async () => {

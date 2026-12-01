@@ -1,3 +1,4 @@
+import { VehicleCategory } from './vehicle.model'
 import { BookingStatus, ChildSeatRequest } from './booking.model'
 import { AssignmentStatus } from './driver.model'
 import { GeoPoint, MeetingPoint } from './geo.model'
@@ -66,16 +67,35 @@ export interface ReviewPage {
 
 export interface Review {
   id: string
-  bookingReference: string
-  pickupAt: string
-  driverId: string
-  driverName: string
+  /** Null for a review the office added by hand. */
+  bookingReference: string | null
+  pickupAt: string | null
+  driverId: string | null
+  driverName: string | null
+  /** The client, or the author of a review added by hand. */
   clientName: string
   rating: number | null
   comment: string | null
   channel: NotificationChannel
   sentAt: string
   submittedAt: string | null
+  isManual: boolean
+  /** Shown on the website. */
+  published: boolean
+  photoId: string | null
+  vehicleCategory: VehicleCategory | null
+}
+
+/** A review the office writes in by hand. */
+export interface ManualReviewRequest {
+  authorName: string
+  rating: number
+  comment: string | null
+  /** yyyy-MM-dd; today when null. */
+  date: string | null
+  driverId: string | null
+  vehicleCategory: VehicleCategory | null
+  publish: boolean
 }
 
 export type NotificationChannel = 'Email' | 'WhatsApp' | 'Sms'

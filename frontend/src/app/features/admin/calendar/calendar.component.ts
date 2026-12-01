@@ -25,6 +25,7 @@ import {
   Shift,
   ShiftResult,
 } from '@/core/models'
+import { AdminDispatchService } from '@/core/services/admin-dispatch.service'
 import { AdminCalendarService } from '@/core/services/admin-calendar.service'
 import { AuthService } from '@/core/services/auth.service'
 import { ToastService } from '@/core/services/toast.service'
@@ -45,6 +46,7 @@ import { ADMIN_TEXT } from '@/features/admin/admin-texts'
 import { BookingDetailComponent } from '@/features/admin/bookings/booking-detail/booking-detail.component'
 import { ShiftEditorComponent } from '@/features/admin/shifts/shift-editor/shift-editor.component'
 import {
+  addDays,
   Bar,
   buildRows,
   GroupBy,
@@ -161,6 +163,10 @@ export class CalendarComponent implements OnInit {
   ]
 
   private readonly api = inject(AdminCalendarService)
+  private readonly dispatch = inject(AdminDispatchService)
+  /** Rides per day (yyyy-MM-dd) for the small month: those days are highlighted. */
+  protected readonly busyDays = signal<Record<string, number>>({})
+  private readonly busyLoaded = new Set<string>()
   private readonly toast = inject(ToastService)
   private readonly rowsElement = viewChild<ElementRef<HTMLElement>>('rowsBox')
   private readonly scrollElement =
@@ -169,7 +175,8 @@ export class CalendarComponent implements OnInit {
 
   protected readonly today = todayInOffice()
   protected readonly anchor = signal(this.today)
-  protected readonly period = signal<Period>('day')
+  /** The whole month by default; Day and the weeks are one click away. */
+  protected readonly period = signal<Period>('month')
   protected readonly groupBy = signal<GroupBy>('vehicles')
   protected readonly mode = signal<'timeline' | 'table'>('timeline')
   protected readonly search = signal('')
@@ -344,6 +351,24 @@ export class CalendarComponent implements OnInit {
         ? `${r.driverName} · ${r.vehiclePlate}`
         : this.tx.notAssigned,
     ].join('\n')
+  }
+
+  /** Loads the highlighted days of the month shown in the small calendar (once per month and visit). */
+  protected loadBusy(firstOfMonth: string): void {
+    if (this.busyLoaded.has(firstOfMonth)) return
+    this.busyLoaded.add(firstOfMonth)
+    // The grid shows up to 6 days before and after the month.
+    this.dispatch
+      .bookingDays(addDays(firstOfMonth, -7), addDays(firstOfMonth, 44))
+      .subscribe({
+        next: days =>
+          this.busyDays.update(b => {
+            const next = { ...b }
+            for (const d of days) next[d.date] = d.count
+            return next
+          }),
+        error: () => this.busyLoaded.delete(firstOfMonth),
+      })
   }
 
   // Period

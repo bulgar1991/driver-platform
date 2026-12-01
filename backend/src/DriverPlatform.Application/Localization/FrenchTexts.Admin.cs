@@ -173,4 +173,7 @@ internal sealed partial class FrenchTexts
     public override string TariffNotFound => "Tarif introuvable.";
     public override string LastTariff => "Au moins un tarif doit rester sur le site.";
     public override string TariffNameRequired => "Saisissez le nom du tarif en anglais.";
+    public override string AuthorRequired => "Indiquez qui a écrit l'avis.";
+    public override string ReviewNotFound => "Avis introuvable.";
+    public override string ClientReviewLocked => "L'avis d'un client ne peut pas être modifié ; seuls ceux ajoutés par le bureau le peuvent.";
 }

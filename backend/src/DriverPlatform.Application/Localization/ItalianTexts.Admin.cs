@@ -173,4 +173,7 @@ internal sealed partial class ItalianTexts
     public override string TariffNotFound => "Tariffa non trovata.";
     public override string LastTariff => "Almeno una tariffa deve restare sul sito.";
     public override string TariffNameRequired => "Inserisci il nome della tariffa in inglese.";
+    public override string AuthorRequired => "Indica chi ha scritto la recensione.";
+    public override string ReviewNotFound => "Recensione non trovata.";
+    public override string ClientReviewLocked => "La recensione di un cliente non si può modificare; solo quelle aggiunte dall'ufficio.";
 }

@@ -315,6 +315,14 @@ public sealed class DriverPortalTests
         var resent = await s.Staff.PostAsync($"/api/admin/messages/{log.Items[0].Id}/resend", null);
         Assert.Equal(HttpStatusCode.NoContent, resent.StatusCode);
         Assert.Equal(2, s.Factory.WhatsApp.Sent.Count(m => m.Template == NotificationKind.DriverRideCompleted));
+        // Until WhatsApp is connected, the office sends it from its own phone (wa.me) with the text written out.
+        Assert.True(log.Items[0].CanOpenWhatsApp || log.Items[0].Channel == NotificationChannel.Email);
+        var wa = log.Items.First(m => m.Channel == NotificationChannel.WhatsApp);
+        var text = (await s.Staff.GetFromJsonAsync<DriverPlatform.Application.Notifications.ShiftWhatsAppMessage>(
+            $"/api/admin/messages/{wa.Id}/whatsapp", TestData.Json))!;
+        Assert.Equal("393400000001", text.Phone);
+        Assert.Contains("completata con successo", text.Text);
+        Assert.Contains(s.DriverToken, text.Text);
     }
 
     [Fact]

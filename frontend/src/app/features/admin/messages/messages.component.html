@@ -229,17 +229,30 @@
             [class]="'msg__status msg__status--' + m.status.toLowerCase()">
             {{ statusLabel[m.status] }}
           </span>
+          @if (m.canOpenWhatsApp && m.status !== 'Sent') {
+            <button
+              type="button"
+              class="msg__resend msg__resend--strong msg__resend--wa"
+              (click)="openWhatsApp(m)"
+              i18n-title
+              title="Open WhatsApp with this message written out, then press Send">
+              <app-icon name="chat" class="h-3.5 w-3.5" />
+              <span class="msg__resend-text" i18n>Send on WhatsApp</span>
+            </button>
+          }
           @if (m.canResend) {
             <button
               type="button"
               class="msg__resend"
-              [class.msg__resend--strong]="m.status !== 'Sent'"
+              [class.msg__resend--strong]="
+                m.status !== 'Sent' && !m.canOpenWhatsApp
+              "
               [disabled]="resending().has(m.id)"
               (click)="resend(m)"
               i18n-title
               title="Send again">
               <app-icon name="refresh" class="h-3.5 w-3.5" />
-              @if (m.status !== 'Sent') {
+              @if (m.status !== 'Sent' && !m.canOpenWhatsApp) {
                 <span class="msg__resend-text" i18n>Send again</span>
               }
             </button>

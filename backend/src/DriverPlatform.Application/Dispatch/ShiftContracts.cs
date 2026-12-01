@@ -52,9 +52,15 @@ public sealed record MessageSummary(
 /// <summary>The saved shift plus non-blocking warnings (tight connections, documents expiring soon).</summary>
 public sealed record ShiftResult(ShiftDto Shift, IReadOnlyList<string> Warnings);
 
-public sealed record DriverOption(Guid Id, string Name, bool Available, IReadOnlyList<string> Problems);
+/// <summary>A driver for the shift editor, with what the dispatcher needs to choose.</summary>
+public sealed record DriverOption(
+    Guid Id, string Name, bool Available, IReadOnlyList<string> Problems,
+    string Phone, string? Email, IReadOnlyList<string> Languages, string? Notes);
 
-public sealed record VehicleOption(Guid Id, string Label, string PlateNumber, VehicleCategory Category, bool Available, IReadOnlyList<string> Problems);
+/// <summary>A car for the shift editor: capacity and equipment beside the checks.</summary>
+public sealed record VehicleOption(
+    Guid Id, string Label, string PlateNumber, VehicleCategory Category, bool Available, IReadOnlyList<string> Problems,
+    string? Color, int Seats, int LuggageCapacity, int ChildSeatsAvailable, IReadOnlyList<string> Extras);
 
 /// <summary>Who can take these bookings: free at that time, documents valid, car big enough.</summary>
 public sealed record AvailabilityResponse(IReadOnlyList<DriverOption> Drivers, IReadOnlyList<VehicleOption> Vehicles);

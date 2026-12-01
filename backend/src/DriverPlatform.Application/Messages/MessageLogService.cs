@@ -58,7 +58,8 @@ public sealed record MessageItem(
     string? DriverName,
     Guid? AssignmentId,
     DateOnly? ShiftDate,
-    bool CanResend);
+    bool CanResend,
+    bool CanOpenWhatsApp);
 
 public sealed record MessageCounts(int Total, int Sent, int Failed, int Skipped, int Email, int WhatsApp, int Sms);
 
@@ -69,6 +70,8 @@ public interface IMessageLogService
     Task<MessageList> ListAsync(MessageQuery query, CancellationToken cancellationToken);
     /// <summary>Sends the message again, the way the panel would; the new attempt is a new line of the log.</summary>
     Task ResendAsync(long id, CancellationToken cancellationToken);
+    /// <summary>A WhatsApp message written out, to send by hand from the office's WhatsApp.</summary>
+    Task<ShiftWhatsAppMessage> WhatsAppAsync(long id, CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -93,6 +96,25 @@ public sealed class MessageLogService(
             or NotificationKind.DriverRideCompleted => bookingId is not null,
         _ => false,
     };
+
+    /// <summary>WhatsApp messages that can be written out again for wa.me (not a review link: only its hash is kept).</summary>
+    public static bool CanOpenWhatsApp(NotificationChannel channel, NotificationKind kind, Guid? bookingId, Guid? assignmentId) =>
+        channel == NotificationChannel.WhatsApp && kind switch
+        {
+            NotificationKind.DriverShift or NotificationKind.DriverShiftChanged => assignmentId is not null,
+            NotificationKind.DriverRideCompleted or NotificationKind.ClientDriverDetails => bookingId is not null,
+            _ => false,
+        };
+
+    public async Task<ShiftWhatsAppMessage> WhatsAppAsync(long id, CancellationToken cancellationToken)
+    {
+        var log = await db.NotificationLogs.AsNoTracking().FirstOrDefaultAsync(n => n.Id == id, cancellationToken)
+            ?? throw new NotFoundException(Texts.Current.MessageNotFound);
+        var message = CanOpenWhatsApp(log.Channel, log.Kind, log.BookingId, log.AssignmentId)
+            ? await notifications.WhatsAppTextAsync(log, cancellationToken)
+            : null;
+        return message ?? throw new RequestValidationException("id", Texts.Current.MessageCannotBeResent);
+    }
 
     public async Task<MessageList> ListAsync(MessageQuery query, CancellationToken cancellationToken)
     {
@@ -175,7 +197,8 @@ public sealed class MessageLogService(
             x.Log.Id, OfficeTime.ToLocal(x.Log.CreatedAt), x.Log.Kind, x.Log.Channel, x.Log.Status, x.Log.Recipient,
             x.Log.Subject, x.Log.Error, x.Log.BookingId, x.Booking?.Reference, x.Booking?.Name.Trim(), x.Booking?.ClientId,
             x.Log.DriverId, x.Driver, x.Log.AssignmentId, x.ShiftDate,
-            CanResend(x.Log.Kind, x.Log.BookingId, x.Log.AssignmentId))).ToList();
+            CanResend(x.Log.Kind, x.Log.BookingId, x.Log.AssignmentId),
+            CanOpenWhatsApp(x.Log.Channel, x.Log.Kind, x.Log.BookingId, x.Log.AssignmentId))).ToList();
 
         var summary = new MessageCounts(
             counts.Sum(c => c.Count),

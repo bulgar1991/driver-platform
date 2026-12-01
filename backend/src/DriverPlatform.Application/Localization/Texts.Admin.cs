@@ -103,4 +103,7 @@ public abstract partial class Texts
     public abstract string TariffNotFound { get; }
     public abstract string LastTariff { get; }
     public abstract string TariffNameRequired { get; }
+    public abstract string AuthorRequired { get; }
+    public abstract string ReviewNotFound { get; }
+    public abstract string ClientReviewLocked { get; }
 }

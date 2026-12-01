@@ -12,6 +12,8 @@ public interface IDriverPayService
 {
     Task<decimal?> SetAsync(Guid bookingId, decimal? amount, CancellationToken cancellationToken);
     Task<IReadOnlyList<DriverPayLine>> MonthAsync(int year, int month, CancellationToken cancellationToken);
+    /// <summary>Every ride on a shift in that month (Italian time), all drivers, cancelled ones left out.</summary>
+    Task<IReadOnlyList<DriverPayRide>> RidesAsync(int year, int month, CancellationToken cancellationToken);
 }
 
 /// <summary>Drivers are paid a fixed amount per ride; the month's salary is the sum over their completed rides.</summary>
@@ -59,5 +61,24 @@ public sealed class DriverPayService(IAppDbContext db, IAuditLogger audit) : IDr
                 g.Count(r => r.DriverPay is null)))
             .OrderBy(l => l.DriverName)
             .ToList();
+    }
+
+    public async Task<IReadOnlyList<DriverPayRide>> RidesAsync(int year, int month, CancellationToken cancellationToken)
+    {
+        var (from, to) = OfficeTime.Month(year, month);
+        var rides = await db.Bookings.AsNoTracking()
+            .Where(b => b.Assignment != null && b.Status != BookingStatus.Cancelled && b.PickupAt >= from && b.PickupAt < to)
+            .OrderBy(b => b.PickupAt)
+            .Select(b => new
+            {
+                b.Id, b.Reference, b.PickupAt, PickupPoint = b.Pickup, Pickup = b.Pickup.Address, Dropoff = b.Dropoff.Address,
+                b.DistanceKm, b.DurationMinutes, b.Status, b.Assignment!.DriverId,
+                DriverName = b.Assignment.Driver.FirstName + " " + b.Assignment.Driver.LastName,
+                b.Assignment.Vehicle.PlateNumber, b.TotalPrice, b.Currency, b.DriverPay,
+            })
+            .ToListAsync(cancellationToken);
+        return rides.Select(r => new DriverPayRide(
+            r.Id, r.Reference, RideTime.ToLocal(r.PickupAt, r.PickupPoint), r.DriverId, r.DriverName, r.Pickup, r.Dropoff,
+            r.DistanceKm, r.DurationMinutes, r.Status, r.PlateNumber, r.TotalPrice, r.Currency, r.DriverPay)).ToList();
     }
 }

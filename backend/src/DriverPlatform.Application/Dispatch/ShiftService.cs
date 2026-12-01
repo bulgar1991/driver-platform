@@ -164,13 +164,15 @@ public sealed class ShiftService(
         var driverOptions = drivers.Select(d =>
             {
                 var problems = DriverProblems(d, lastDate, busy);
-                return new DriverOption(d.Id, $"{d.FirstName} {d.LastName}", problems.Count == 0, problems);
+                return new DriverOption(d.Id, $"{d.FirstName} {d.LastName}", problems.Count == 0, problems,
+                    d.Phone, d.Email, d.Languages, d.Notes);
             })
             .OrderByDescending(o => o.Available).ThenBy(o => o.Name).ToList();
         var vehicleOptions = vehicles.Select(v =>
             {
                 var problems = VehicleProblems(v, bookings, lastDate, busy);
-                return new VehicleOption(v.Id, $"{v.Make} {v.Model}", v.PlateNumber, v.Category, problems.Count == 0, problems);
+                return new VehicleOption(v.Id, $"{v.Make} {v.Model}", v.PlateNumber, v.Category, problems.Count == 0, problems,
+                    v.Color, v.Seats, v.LuggageCapacity, v.ChildSeatsAvailable, Extras(v));
             })
             // Smallest car that fits first, so vans stay free for groups.
             .OrderByDescending(o => o.Available).ThenBy(o => o.Category).ThenBy(o => o.PlateNumber).ToList();
@@ -412,6 +414,13 @@ public sealed class ShiftService(
 
     public async Task<ShiftWhatsAppMessage> WhatsAppMessageAsync(Guid id, CancellationToken cancellationToken) =>
         notifications.ShiftWhatsAppText(await FindAsync(id, cancellationToken));
+
+    /// <summary>Equipment worth knowing when choosing the car, as codes the panel translates.</summary>
+    private static List<string> Extras(Vehicle v) =>
+        new (bool On, string Code)[]
+        {
+            (v.AutomaticGearbox, "automatic"), (v.HasWifi, "wifi"), (v.HasDvd, "dvd"), (v.HasWc, "wc"), (v.WheelchairRamp, "wheelchair"),
+        }.Where(x => x.On).Select(x => x.Code).ToList();
 
     private async Task<Assignment> FindAsync(Guid id, CancellationToken cancellationToken) =>
         await Query().FirstOrDefaultAsync(a => a.Id == id, cancellationToken)

@@ -173,4 +173,7 @@ internal sealed partial class GermanTexts
     public override string TariffNotFound => "Tarif nicht gefunden.";
     public override string LastTariff => "Mindestens ein Tarif muss auf der Website bleiben.";
     public override string TariffNameRequired => "Geben Sie den Namen des Tarifs auf Englisch ein.";
+    public override string AuthorRequired => "Geben Sie an, wer die Bewertung geschrieben hat.";
+    public override string ReviewNotFound => "Bewertung nicht gefunden.";
+    public override string ClientReviewLocked => "Die Bewertung eines Kunden kann nicht geändert werden, nur die vom Büro hinzugefügten.";
 }

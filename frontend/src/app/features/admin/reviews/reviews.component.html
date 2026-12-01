@@ -25,6 +25,11 @@
           }
         </mat-select>
       </mat-form-field>
+      <button appButton size="sm" type="button" (click)="add()"
+        ><app-icon name="plus" />&ngsp;<ng-container i18n
+          >Add review</ng-container
+        ></button
+      >
     </div>
   </header>
 
@@ -45,6 +50,9 @@
   <ul class="reviews__list">
     @for (r of reviews(); track r.id) {
       <li class="reviews__item">
+        @if (api.photoUrl(r.photoId); as src) {
+          <img class="reviews__photo" [src]="src" alt="" loading="lazy" />
+        }
         <div class="reviews__stars" [attr.aria-label]="tx.rating(r.rating)">
           @if (r.rating) {
             @for (star of stars; track star) {
@@ -66,13 +74,60 @@
             <p class="reviews__comment">“{{ r.comment }}”</p>
           }
           <p class="reviews__muted">
-            <ng-container i18n
-              >{{ r.clientName }} · {{ r.bookingReference }} ·
-              {{ r.pickupAt | date: 'd MMM y' }} · driver
-              {{ r.driverName }}</ng-container
-            >
+            @if (r.isManual) {
+              <strong class="reviews__author">{{ r.clientName }}</strong>
+              · {{ r.submittedAt | date: 'd MMM y' }}
+              @if (r.driverName) {
+                · <ng-container i18n>driver {{ r.driverName }}</ng-container>
+              }
+              @if (r.vehicleCategory) {
+                · {{ text.categories[r.vehicleCategory] }}
+              }
+            } @else {
+              <ng-container i18n
+                >{{ r.clientName }} · {{ r.bookingReference }} ·
+                {{ r.pickupAt | date: 'd MMM y' }} · driver
+                {{ r.driverName }}</ng-container
+              >
+            }
+          </p>
+          <p class="reviews__tags">
+            @if (r.isManual) {
+              <span class="reviews__tag"
+                ><ng-container i18n>Added by the office</ng-container></span
+              >
+            }
+            @if (r.published) {
+              <span class="reviews__tag reviews__tag--on"
+                ><ng-container i18n>On the website</ng-container></span
+              >
+            }
           </p>
         </div>
+        @if (r.isManual) {
+          <div class="reviews__actions">
+            <button
+              appButton
+              size="sm"
+              variant="ghost"
+              type="button"
+              (click)="edit(r)"
+              ><app-icon name="edit" />&ngsp;<ng-container i18n
+                >Edit</ng-container
+              ></button
+            >
+            <button
+              appButton
+              size="sm"
+              variant="ghost"
+              type="button"
+              i18n-aria-label
+              aria-label="Delete review"
+              (click)="remove(r)"
+              ><app-icon name="trash"
+            /></button>
+          </div>
+        }
       </li>
     } @empty {
       <li class="reviews__muted reviews__empty">
@@ -88,3 +143,121 @@
     }
   </ul>
 </div>
+
+<ng-template
+  [appDialogOpen]="editing() !== undefined"
+  dialogWidth="40rem"
+  (dialogClosed)="close()">
+  <app-dialog [title]="editing() ? tx.editTitle : tx.addTitle">
+    <form class="review-form" [formGroup]="form" (ngSubmit)="save()">
+      @if (formError(); as message) {
+        <p class="alert alert--error" role="alert">{{ message }}</p>
+      }
+
+      <div class="review-form__top">
+        <app-photo-field [draft]="photo" [alt]="tx.photoAlt" shape="round" />
+        <div class="review-form__main">
+          <mat-form-field>
+            <mat-label i18n>Name shown</mat-label>
+            <input
+              matInput
+              formControlName="authorName"
+              maxlength="100"
+              i18n-placeholder
+              placeholder="e.g. Anna K." />
+            <mat-error>{{ text.required }}</mat-error>
+          </mat-form-field>
+
+          <div
+            class="review-form__stars"
+            role="radiogroup"
+            i18n-aria-label
+            aria-label="Stars">
+            @for (n of stars; track n) {
+              <button
+                type="button"
+                role="radio"
+                class="review-form__star"
+                [class.review-form__star--on]="n <= form.controls.rating.value"
+                [attr.aria-checked]="n === form.controls.rating.value"
+                [attr.aria-label]="tx.star(n)"
+                (click)="setRating(n)">
+                <app-icon
+                  [name]="
+                    n <= form.controls.rating.value ? 'star-filled' : 'star'
+                  " />
+              </button>
+            }
+            <span class="review-form__stars-text">{{
+              tx.rating(form.controls.rating.value)
+            }}</span>
+          </div>
+        </div>
+      </div>
+
+      <mat-form-field>
+        <mat-label i18n>Description</mat-label>
+        <textarea
+          matInput
+          rows="5"
+          formControlName="comment"
+          maxlength="2000"
+          i18n-placeholder
+          placeholder="What the client wrote"></textarea>
+        <mat-hint align="end"
+          >{{ form.controls.comment.value.length }} / 2000</mat-hint
+        >
+      </mat-form-field>
+
+      <div class="review-form__grid">
+        <mat-form-field>
+          <mat-label i18n>Date</mat-label>
+          <input matInput type="date" formControlName="date" [max]="today" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label i18n>Car class</mat-label>
+          <mat-select formControlName="vehicleCategory">
+            <mat-option value=""
+              ><ng-container i18n>None</ng-container></mat-option
+            >
+            @for (c of categories(); track c.value) {
+              <mat-option [value]="c.value">{{ c.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label i18n>Driver</mat-label>
+          <mat-select formControlName="driverId">
+            <mat-option value=""
+              ><ng-container i18n>None</ng-container></mat-option
+            >
+            @for (d of drivers(); track d.id) {
+              <mat-option [value]="d.id"
+                >{{ d.firstName }} {{ d.lastName }}</mat-option
+              >
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <mat-checkbox formControlName="publish"
+        ><ng-container i18n
+          >Show on the website (needs a description)</ng-container
+        ></mat-checkbox
+      >
+
+      <div class="review-form__actions">
+        <button appButton type="button" variant="ghost" (click)="close()"
+          ><ng-container i18n>Cancel</ng-container></button
+        >
+        <button appButton type="submit" [disabled]="saving()">
+          @if (saving()) {
+            <ng-container i18n>Saving…</ng-container>
+          } @else {
+            <ng-container i18n>Save review</ng-container>
+          }
+        </button>
+      </div>
+    </form>
+  </app-dialog>
+</ng-template>

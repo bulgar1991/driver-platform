@@ -23,6 +23,13 @@ public interface INotificationService
     /// <summary>The shift as a plain WhatsApp text (sent by the office from its own WhatsApp). Needs Driver, Vehicle and Bookings loaded.</summary>
     ShiftWhatsAppMessage ShiftWhatsAppText(Assignment shift);
 
+    /// <summary>
+    /// A logged WhatsApp message written out again as plain text, for the office to send from its own
+    /// WhatsApp (wa.me) while the Business account is not connected. Null when it can't be rebuilt
+    /// (a review link is stored only as a hash).
+    /// </summary>
+    Task<ShiftWhatsAppMessage?> WhatsAppTextAsync(NotificationLog log, CancellationToken cancellationToken);
+
     /// <summary>Tells the driver a ride was closed as completed (by them, the office or with the whole shift).</summary>
     Task SendRideCompletedToDriverAsync(Booking booking, Driver driver, CancellationToken cancellationToken);
 
@@ -67,6 +74,83 @@ public sealed class NotificationService(
         lines.AddRange(["", $"{t.OpenMyShifts}: {driverLinks.Url(driver)}"]);
         return new ShiftWhatsAppMessage(new string(driver.Phone.Where(char.IsDigit).ToArray()), string.Join("\n", lines));
     }
+
+    public async Task<ShiftWhatsAppMessage?> WhatsAppTextAsync(NotificationLog log, CancellationToken cancellationToken)
+    {
+        var phone = new string(log.Recipient.Where(char.IsDigit).ToArray());
+        if (phone.Length == 0)
+        {
+            return null;
+        }
+        switch (log.Kind)
+        {
+            case NotificationKind.DriverShift or NotificationKind.DriverShiftChanged when log.AssignmentId is { } shiftId:
+            {
+                var shift = await ShiftAsync(shiftId, cancellationToken);
+                if (shift is null)
+                {
+                    return null;
+                }
+                if (log.Kind == NotificationKind.DriverShift)
+                {
+                    return ShiftWhatsAppText(shift) with { Phone = phone };
+                }
+                var t = DriverTexts(shift.Driver);
+                return new ShiftWhatsAppMessage(phone, Join(
+                    [t.Hello(shift.Driver.FirstName), "", log.Subject ?? "", "", .. RideLines(shift.Bookings, t).Select(l => "• " + l)],
+                    $"{t.OpenMyShifts}: {driverLinks.Url(shift.Driver)}"));
+            }
+            case NotificationKind.DriverRideCompleted when log.BookingId is { } bookingId:
+            {
+                var booking = await db.Bookings.AsNoTracking()
+                    .Include(b => b.Assignment).ThenInclude(a => a!.Driver)
+                    .FirstOrDefaultAsync(b => b.Id == bookingId, cancellationToken);
+                if (booking?.Assignment is not { } assignment)
+                {
+                    return null;
+                }
+                var t = DriverTexts(assignment.Driver);
+                return new ShiftWhatsAppMessage(phone, Join(
+                    [t.Hello(assignment.Driver.FirstName), "", t.RideCompleted(booking.Reference), booking.Describe(t), "", t.RideCompletedThanks],
+                    $"{t.OpenMyShifts}: {driverLinks.Url(assignment.Driver)}"));
+            }
+            case NotificationKind.ClientDriverDetails when log.BookingId is { } bookingId:
+            {
+                var booking = await db.Bookings.AsNoTracking()
+                    .Include(b => b.Client)
+                    .Include(b => b.Assignment).ThenInclude(a => a!.Driver)
+                    .Include(b => b.Assignment).ThenInclude(a => a!.Vehicle)
+                    .FirstOrDefaultAsync(b => b.Id == bookingId, cancellationToken);
+                if (booking?.Assignment is not { } assignment)
+                {
+                    return null;
+                }
+                var client = booking.Client;
+                var t = Texts.For(client.Language);
+                var vehicle = assignment.Vehicle;
+                var car = string.Join(" ", new[] { vehicle.Color, vehicle.Make, vehicle.Model }.Where(x => !string.IsNullOrEmpty(x)));
+                var pickup = t.ShortDateTime(RideTime.ToLocal(booking.PickupAt, booking.Pickup));
+                var where = booking.PickupMeetingPoint?.DisplayName(t) ?? booking.Pickup.Address;
+                var manage = bookingLinks.ManageUrl(booking.ReturnOfBookingId is null ? booking : await OutboundAsync(booking, cancellationToken));
+                return new ShiftWhatsAppMessage(phone, Join(
+                    [t.Dear(client.FirstName), "", t.YourDriver(pickup, where, assignment.Driver.FirstName, assignment.Driver.Phone),
+                     t.Car(car, vehicle.PlateNumber), booking.PickupMeetingPoint?.Instructions(t) ?? ""],
+                    $"{t.ViewBooking}: {manage}"));
+            }
+            default:
+                return null;
+        }
+    }
+
+    private static string Join(IEnumerable<string> lines, string last) =>
+        string.Join("\n", lines.Append("").Append(last)).Replace("\n\n\n", "\n\n");
+
+    private Task<Assignment?> ShiftAsync(Guid id, CancellationToken cancellationToken) =>
+        db.Assignments.AsNoTracking()
+            .Include(a => a.Driver)
+            .Include(a => a.Vehicle)
+            .Include(a => a.Bookings)
+            .FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
 
     private static List<string> RideLines(IEnumerable<Booking> bookings, Texts t) =>
         bookings.Where(b => b.Status != BookingStatus.Cancelled).OrderBy(b => b.PickupAt)

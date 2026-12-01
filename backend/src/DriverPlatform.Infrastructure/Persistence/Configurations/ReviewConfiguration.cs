@@ -12,6 +12,7 @@ internal sealed class ReviewConfiguration : IEntityTypeConfiguration<Review>
         builder.HasIndex(r => r.TokenHash).IsUnique();
         builder.HasIndex(r => r.BookingId).IsUnique();
         builder.Property(r => r.Comment).HasMaxLength(2000);
+        builder.Property(r => r.AuthorName).HasMaxLength(100);
         builder.HasOne(r => r.Booking).WithMany().OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(r => r.Driver).WithMany().OnDelete(DeleteBehavior.Restrict);
     }

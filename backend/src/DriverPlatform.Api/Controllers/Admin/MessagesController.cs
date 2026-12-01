@@ -1,5 +1,6 @@
 using DriverPlatform.Application.Auth;
 using DriverPlatform.Application.Messages;
+using DriverPlatform.Application.Notifications;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -21,4 +22,9 @@ public sealed class MessagesController(IMessageLogService messages) : Controller
         await messages.ResendAsync(id, cancellationToken);
         return NoContent();
     }
+
+    /// <summary>The message written out for the office's own WhatsApp (wa.me), until the Business account is connected.</summary>
+    [HttpGet("{id:long}/whatsapp")]
+    public async Task<ActionResult<ShiftWhatsAppMessage>> WhatsApp(long id, CancellationToken cancellationToken) =>
+        Ok(await messages.WhatsAppAsync(id, cancellationToken));
 }

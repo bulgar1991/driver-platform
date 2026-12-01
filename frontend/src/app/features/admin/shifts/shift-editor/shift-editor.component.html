@@ -3,115 +3,285 @@
     <p class="alert alert--error" role="alert">{{ message }}</p>
   }
 
-  <fieldset class="shift-editor__group">
-    <legend class="shift-editor__legend"
-      ><ng-container i18n>Bookings</ng-container></legend
-    >
-    <ul class="shift-editor__bookings">
-      @for (b of options(); track b.id) {
-        <li>
-          <mat-checkbox
-            class="shift-editor__booking"
-            [class.shift-editor__booking--on]="selected().has(b.id)"
-            [checked]="selected().has(b.id)"
-            (change)="toggle(b.id)">
-            <span class="shift-editor__time">{{
-              b.pickupAt | date: 'HH:mm'
-            }}</span>
-            <span class="shift-editor__text">
-              <span class="shift-editor__ref">{{ b.reference }}</span>
-              {{ b.pickupLabel }} → {{ b.dropoffLabel }}
-              <span class="shift-editor__muted">
-                <ng-container i18n
-                  >{{ text.categories[b.vehicleCategory] }} ·
-                  {{ b.passengers }} pax ·
-                  {{ b.largeLuggage + b.smallLuggage }} bags</ng-container
-                >&ngsp;
-                @if (b.childSeats) {
-                  <ng-container i18n
-                    >· {{ b.childSeats }} child seat</ng-container
-                  >
-                }
-                &ngsp;<ng-container i18n
-                  >· about {{ b.durationMinutes }} min</ng-container
-                >
-              </span>
-            </span>
-          </mat-checkbox>
-        </li>
-      } @empty {
-        <li class="shift-editor__muted"
-          ><ng-container i18n
-            >No bookings to assign on this day.</ng-container
-          ></li
+  <div class="shift-editor__layout">
+    <!-- Left: the rides to put in the shift, with everything that matters to choose them. -->
+    <section class="shift-editor__card shift-editor__card--rides">
+      <header class="shift-editor__card-head">
+        <h3 class="shift-editor__title"
+          ><ng-container i18n>Rides</ng-container></h3
         >
+        <span class="shift-editor__count"
+          ><ng-container i18n
+            >{{ selected().size }} of
+            {{ options().length }} chosen</ng-container
+          ></span
+        >
+      </header>
+      <ul class="shift-editor__bookings">
+        @for (b of options(); track b.id) {
+          <li>
+            <mat-checkbox
+              class="shift-editor__booking"
+              [class.shift-editor__booking--on]="selected().has(b.id)"
+              [checked]="selected().has(b.id)"
+              (change)="toggle(b.id)">
+              <span class="shift-editor__when">
+                <strong>{{ b.pickupAt | date: 'HH:mm' }}</strong>
+                <small>– {{ rideEnd(b) }}</small>
+                <small>{{ b.pickupAt | date: 'EEE d MMM' }}</small>
+              </span>
+              <span class="shift-editor__body">
+                <span class="shift-editor__line">
+                  <span class="shift-editor__ref">{{ b.reference }}</span>
+                  <span class="shift-editor__tag">{{
+                    text.categories[b.vehicleCategory]
+                  }}</span>
+                  @if (b.isReturnLeg) {
+                    <span class="shift-editor__tag"
+                      ><ng-container i18n>Return</ng-container></span
+                    >
+                  }
+                  @if (b.partnerName) {
+                    <span class="shift-editor__tag">{{ b.partnerName }}</span>
+                  }
+                  @if (b.flightNumber) {
+                    <span class="shift-editor__tag shift-editor__tag--gold"
+                      >✈ {{ b.flightNumber }}</span
+                    >
+                  }
+                  <span class="shift-editor__price">{{
+                    b.totalPrice | money
+                  }}</span>
+                </span>
+                <span class="shift-editor__route">
+                  <span><app-icon name="pin" />{{ b.pickupLabel }}</span>
+                  <span><app-icon name="navigate" />{{ b.dropoffLabel }}</span>
+                </span>
+                <span class="shift-editor__facts">
+                  <span
+                    ><app-icon name="users" />&ngsp;<ng-container i18n
+                      >{{ b.passengers }} pax</ng-container
+                    ></span
+                  >
+                  <span
+                    ><ng-container i18n
+                      >{{ b.largeLuggage }} large · {{ b.smallLuggage }} small
+                      bags</ng-container
+                    ></span
+                  >
+                  @if (b.childSeats) {
+                    <span
+                      ><ng-container i18n
+                        >{{ b.childSeats }} child seat</ng-container
+                      ></span
+                    >
+                  }
+                  <span
+                    ><app-icon name="route" />&ngsp;{{
+                      b.distanceKm | number: '1.0-1'
+                    }}
+                    km · {{ b.durationMinutes | duration }}</span
+                  >
+                </span>
+                <span class="shift-editor__client">
+                  {{ b.clientName }}
+                  @if (b.clientPhone) {
+                    · {{ b.clientPhone }}
+                  }
+                </span>
+              </span>
+            </mat-checkbox>
+          </li>
+        } @empty {
+          <li class="shift-editor__muted"
+            ><ng-container i18n
+              >No bookings to assign on this day.</ng-container
+            ></li
+          >
+        }
+      </ul>
+    </section>
+
+    <!-- Right: what the shift adds up to, who drives and with which car. -->
+    <div class="shift-editor__side">
+      <section class="shift-editor__card shift-editor__card--summary">
+        <h3 class="shift-editor__title"
+          ><ng-container i18n>Shift</ng-container></h3
+        >
+        @if (summary(); as s) {
+          <dl class="shift-editor__facts-list">
+            <dt i18n>Day</dt>
+            <dd class="capitalize">{{ s.day | date: 'EEEE d MMMM y' }}</dd>
+            <dt i18n>Hours</dt>
+            <dd>{{ s.start }} – {{ s.end }}</dd>
+            <dt i18n>Rides</dt>
+            <dd>{{ s.rides }}</dd>
+            <dt i18n>Distance</dt>
+            <dd
+              >{{ s.km | number: '1.0-1' }} km · {{ s.minutes | duration }}</dd
+            >
+            <dt i18n>Largest group</dt>
+            <dd
+              ><ng-container i18n
+                >{{ s.passengers }} pax · {{ s.luggage }} bags</ng-container
+              >
+              @if (s.childSeats) {
+                ·
+                <ng-container i18n>{{ s.childSeats }} child seat</ng-container>
+              }
+            </dd>
+            <dt i18n>Revenue</dt>
+            <dd class="shift-editor__gold">{{ s.revenue | money }}</dd>
+          </dl>
+        } @else {
+          <p class="shift-editor__muted"
+            ><ng-container i18n
+              >Tick one or more rides to build the shift.</ng-container
+            ></p
+          >
+        }
+      </section>
+
+      @if (availability(); as a) {
+        <section class="shift-editor__card">
+          <h3 class="shift-editor__title"
+            ><ng-container i18n>Driver</ng-container></h3
+          >
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label i18n>Driver</mat-label>
+            <mat-select
+              placeholder="All"
+              i18n-placeholder="@@selectPlaceholderAll"
+              [ngModel]="driverId()"
+              (ngModelChange)="driverId.set($event)">
+              <mat-option value=""
+                ><ng-container i18n>Choose a driver</ng-container></mat-option
+              >
+              @for (d of a.drivers; track d.id) {
+                <mat-option [value]="d.id"
+                  >{{ d.available ? '' : '⚠ ' }}{{ d.name }}</mat-option
+                >
+              }
+            </mat-select>
+          </mat-form-field>
+          @if (driver(); as d) {
+            <div class="shift-editor__details">
+              <span
+                ><app-icon name="phone" />&ngsp;<a [href]="'tel:' + d.phone">{{
+                  d.phone
+                }}</a></span
+              >
+              @if (d.email) {
+                <span><app-icon name="mail" />&ngsp;{{ d.email }}</span>
+              }
+              @if (d.languages.length) {
+                <span class="uppercase">{{ d.languages.join(' · ') }}</span>
+              }
+              @if (d.notes) {
+                <span class="shift-editor__note">{{ d.notes }}</span>
+              }
+              @if (d.available) {
+                <span class="shift-editor__ok"
+                  ><app-icon name="check" />&ngsp;<ng-container i18n
+                    >Free at this time</ng-container
+                  ></span
+                >
+              }
+            </div>
+          }
+          @for (p of driverProblems(); track p) {
+            <span class="shift-editor__problem">⚠ {{ p }}</span>
+          }
+        </section>
+
+        <section class="shift-editor__card">
+          <h3 class="shift-editor__title"
+            ><ng-container i18n>Car</ng-container></h3
+          >
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label i18n>Car</mat-label>
+            <mat-select
+              placeholder="All"
+              i18n-placeholder="@@selectPlaceholderAll"
+              [ngModel]="vehicleId()"
+              (ngModelChange)="vehicleId.set($event)">
+              <mat-option value=""
+                ><ng-container i18n>Choose a car</ng-container></mat-option
+              >
+              @for (v of a.vehicles; track v.id) {
+                <mat-option [value]="v.id"
+                  >{{ v.available ? '' : '⚠ ' }}{{ v.plateNumber }} ·
+                  {{ v.label }} ({{ text.categories[v.category] }})</mat-option
+                >
+              }
+            </mat-select>
+          </mat-form-field>
+          @if (vehicle(); as v) {
+            <div class="shift-editor__details">
+              <span
+                ><app-icon name="car" />&ngsp;{{ v.label }}
+                @if (v.color) {
+                  · {{ v.color }}
+                }
+                · <strong>{{ v.plateNumber }}</strong></span
+              >
+              <span
+                ><ng-container i18n
+                  >{{ v.seats }} seats · {{ v.luggageCapacity }} bags ·
+                  {{ v.childSeatsAvailable }} child seats</ng-container
+                ></span
+              >
+              @if (summary(); as s) {
+                <span
+                  [class.shift-editor__problem]="
+                    s.passengers > v.seats || s.luggage > v.luggageCapacity
+                  "
+                  ><ng-container i18n
+                    >Needed: {{ s.passengers }} pax ·
+                    {{ s.luggage }} bags</ng-container
+                  ></span
+                >
+              }
+              @if (v.extras.length) {
+                <span class="shift-editor__extras">
+                  @for (x of v.extras; track x) {
+                    <span class="shift-editor__tag">{{
+                      extraLabel[x] ?? x
+                    }}</span>
+                  }
+                </span>
+              }
+              @if (v.available) {
+                <span class="shift-editor__ok"
+                  ><app-icon name="check" />&ngsp;<ng-container i18n
+                    >Free at this time</ng-container
+                  ></span
+                >
+              }
+            </div>
+          }
+          @for (p of vehicleProblems(); track p) {
+            <span class="shift-editor__problem">⚠ {{ p }}</span>
+          }
+        </section>
       }
-    </ul>
-  </fieldset>
 
-  @if (availability(); as a) {
-    <div class="shift-editor__row">
-      <div class="shift-editor__field">
+      <section class="shift-editor__card">
         <mat-form-field subscriptSizing="dynamic">
-          <mat-label i18n>Driver</mat-label>
-          <mat-select
-            placeholder="All"
-            i18n-placeholder="@@selectPlaceholderAll"
-            [ngModel]="driverId()"
-            (ngModelChange)="driverId.set($event)">
-            <mat-option value=""
-              ><ng-container i18n>Choose a driver</ng-container></mat-option
-            >
-            @for (d of a.drivers; track d.id) {
-              <mat-option [value]="d.id"
-                >{{ d.available ? '' : '⚠ ' }}{{ d.name }}</mat-option
-              >
-            }
-          </mat-select>
+          <mat-label i18n>Notes for the driver</mat-label>
+          <textarea matInput rows="4" [(ngModel)]="notes"></textarea>
         </mat-form-field>
-        @for (p of driverProblems(); track p) {
-          <span class="shift-editor__problem">{{ p }}</span>
+        @if (shift()?.status === 'Confirmed') {
+          <p class="shift-editor__muted"
+            ><ng-container i18n
+              >Saving changes sets the shift back to draft: the driver confirms
+              it again.</ng-container
+            ></p
+          >
         }
-      </div>
-      <div class="shift-editor__field">
-        <mat-form-field subscriptSizing="dynamic">
-          <mat-label i18n>Car</mat-label>
-          <mat-select
-            placeholder="All"
-            i18n-placeholder="@@selectPlaceholderAll"
-            [ngModel]="vehicleId()"
-            (ngModelChange)="vehicleId.set($event)">
-            <mat-option value=""
-              ><ng-container i18n>Choose a car</ng-container></mat-option
-            >
-            @for (v of a.vehicles; track v.id) {
-              <mat-option [value]="v.id"
-                >{{ v.available ? '' : '⚠ ' }}{{ v.plateNumber }} ·
-                {{ v.label }} ({{ text.categories[v.category] }})</mat-option
-              >
-            }
-          </mat-select>
-        </mat-form-field>
-        @for (p of vehicleProblems(); track p) {
-          <span class="shift-editor__problem">{{ p }}</span>
-        }
-      </div>
+      </section>
     </div>
-  }
-
-  <mat-form-field subscriptSizing="dynamic">
-    <mat-label i18n>Notes for the driver</mat-label>
-    <textarea matInput rows="2" [(ngModel)]="notes"></textarea>
-  </mat-form-field>
-
-  @if (shift()?.status === 'Confirmed') {
-    <p class="shift-editor__muted"
-      ><ng-container i18n
-        >Saving changes sets the shift back to draft: the driver confirms it
-        again.</ng-container
-      ></p
-    >
-  }
+  </div>
 
   <div class="shift-editor__actions">
     <button appButton type="button" variant="ghost" (click)="closed.emit()"

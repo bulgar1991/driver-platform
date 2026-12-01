@@ -12,6 +12,14 @@ $pad: 6px;
     @apply flex flex-col gap-5 rounded-sm border border-ink-600 bg-ink-900/80 p-4 xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:self-start xl:overflow-y-auto;
   }
 
+  &__busy-hint {
+    @apply -mt-3 flex items-center gap-2 text-xs text-ivory-400;
+  }
+
+  &__busy-dot {
+    @apply inline-block h-3 w-3 rounded-sm bg-gold;
+  }
+
   &__block {
     @apply flex flex-col gap-2 border-t border-ink-700 pt-4;
   }

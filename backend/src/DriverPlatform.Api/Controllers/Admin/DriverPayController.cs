@@ -25,4 +25,15 @@ public sealed class DriverPayController(IDriverPayService pay) : ControllerBase
         }
         return Ok(await pay.MonthAsync(year, month, cancellationToken));
     }
+
+    /// <summary>Every ride of the month on a shift, all drivers, with its pay: the whole month at once.</summary>
+    [HttpGet("driver-pay/rides")]
+    public async Task<ActionResult<IReadOnlyList<DriverPayRide>>> Rides([FromQuery] int year, [FromQuery] int month, CancellationToken cancellationToken)
+    {
+        if (year is < 2020 or > 2100 || month is < 1 or > 12)
+        {
+            return ValidationProblem(new ValidationProblemDetails(new Dictionary<string, string[]> { ["month"] = ["Pick a month."] }));
+        }
+        return Ok(await pay.RidesAsync(year, month, cancellationToken));
+    }
 }

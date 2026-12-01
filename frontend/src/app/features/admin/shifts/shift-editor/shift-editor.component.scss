@@ -1,16 +1,41 @@
 .shift-editor {
   @apply flex flex-col gap-5 text-sm;
 
-  &__group {
-    @apply flex flex-col gap-2;
+  // Rides on the left, the shift, driver and car on the right (one column on small screens).
+  &__layout {
+    @apply grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)];
   }
 
-  &__legend {
-    @apply mb-1 text-xs uppercase tracking-widest text-ivory-400;
+  &__side {
+    @apply flex min-w-0 flex-col gap-4;
+  }
+
+  &__card {
+    @apply flex min-w-0 flex-col gap-3 rounded-sm border border-ink-600 bg-ink-900 p-4;
+
+    &--rides {
+      @apply border-l-2 border-l-gold;
+    }
+
+    &--summary {
+      @apply border-gold/40;
+    }
+  }
+
+  &__card-head {
+    @apply flex items-baseline justify-between gap-3;
+  }
+
+  &__title {
+    @apply text-xs uppercase tracking-widest text-gold;
+  }
+
+  &__count {
+    @apply text-xs text-ivory-400;
   }
 
   &__bookings {
-    @apply flex max-h-72 flex-col gap-2 overflow-y-auto;
+    @apply flex max-h-[60vh] flex-col gap-2 overflow-y-auto pr-1;
   }
 
   // The whole card is the checkbox's label: a click anywhere on it picks the booking.
@@ -18,7 +43,7 @@
     @apply block rounded-sm border border-ink-600 py-1 pr-3 text-ivory transition hover:border-ink-400;
 
     ::ng-deep label {
-      @apply flex cursor-pointer items-start gap-3 py-2 text-sm;
+      @apply flex w-full cursor-pointer items-start gap-3 py-2 text-sm;
     }
 
     &--on {
@@ -26,24 +51,112 @@
     }
   }
 
-  &__time {
-    @apply w-12 shrink-0 font-semibold;
+  &__when {
+    @apply flex w-16 shrink-0 flex-col leading-tight;
+
+    strong {
+      @apply text-base;
+    }
+
+    small {
+      @apply text-xs text-ivory-400;
+    }
   }
 
-  &__text {
-    @apply min-w-0;
+  &__body {
+    @apply flex min-w-0 flex-1 flex-col gap-1.5;
+  }
+
+  &__line {
+    @apply flex flex-wrap items-center gap-1.5;
   }
 
   &__ref {
-    @apply mr-1 text-gold;
+    @apply mr-1 font-semibold text-gold;
   }
 
-  &__row {
-    @apply grid grid-cols-1 gap-4 sm:grid-cols-2;
+  &__tag {
+    @apply rounded-sm bg-ink-700 px-1.5 py-0.5 text-[11px] text-ivory-300;
+
+    &--gold {
+      @apply bg-gold/15 text-gold;
+    }
   }
 
-  &__field {
-    @apply flex flex-col gap-1;
+  &__price {
+    @apply ml-auto font-semibold text-ivory;
+  }
+
+  &__route {
+    @apply flex flex-col gap-0.5 text-ivory;
+
+    span {
+      @apply flex items-start gap-1.5;
+    }
+
+    app-icon {
+      @apply mt-0.5 h-3.5 w-3.5 shrink-0 text-gold;
+    }
+  }
+
+  &__facts {
+    @apply flex flex-wrap gap-x-3 gap-y-1 text-xs text-ivory-300;
+
+    app-icon {
+      @apply h-3.5 w-3.5 text-ivory-400;
+    }
+  }
+
+  &__client {
+    @apply text-xs text-ivory-400;
+  }
+
+  &__facts-list {
+    @apply grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5;
+
+    dt {
+      @apply text-xs uppercase tracking-widest text-ivory-400;
+    }
+
+    dd {
+      @apply text-ivory;
+    }
+  }
+
+  &__gold {
+    @apply font-semibold text-gold;
+  }
+
+  &__details {
+    @apply flex flex-col gap-1 text-xs text-ivory-300;
+
+    span {
+      @apply flex flex-wrap items-center gap-1;
+    }
+
+    a {
+      @apply text-gold hover:underline;
+    }
+
+    app-icon {
+      @apply h-3.5 w-3.5 text-ivory-400;
+    }
+  }
+
+  &__extras {
+    @apply flex flex-wrap gap-1;
+  }
+
+  &__note {
+    @apply border-l-2 border-gold pl-2 text-ivory-300;
+  }
+
+  &__ok {
+    @apply text-success;
+
+    app-icon {
+      @apply text-success;
+    }
   }
 
   &__problem {
@@ -55,6 +168,6 @@
   }
 
   &__actions {
-    @apply flex justify-end gap-3;
+    @apply flex justify-end gap-3 border-t border-ink-700 pt-4;
   }
 }

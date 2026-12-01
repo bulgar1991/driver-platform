@@ -67,4 +67,59 @@
   &__muted {
     @apply text-xs text-ivory-400;
   }
+
+  &__rides {
+    @apply flex flex-col gap-3;
+  }
+
+  &__rides-head {
+    @apply flex flex-wrap items-end justify-between gap-3;
+  }
+
+  &__title {
+    @apply text-xs uppercase tracking-widest text-ivory-200;
+  }
+
+  &__filter {
+    @apply w-full sm:w-64;
+  }
+
+  &__table--rides {
+    @apply min-w-[56rem];
+
+    // Here only the number columns line up right.
+    thead th + th {
+      @apply text-left;
+    }
+
+    thead th.driver-pay__number {
+      @apply text-right;
+    }
+
+    td {
+      @apply align-top;
+    }
+  }
+
+  &__day th,
+  &__day td {
+    @apply bg-ink-800 py-2 text-xs uppercase tracking-widest text-gold;
+  }
+
+  &__route {
+    @apply flex max-w-xs flex-col gap-0.5;
+  }
+
+  &__nowrap {
+    @apply whitespace-nowrap;
+  }
+
+  &__pay-input {
+    @apply w-28;
+
+    // A completed ride that still needs its pay.
+    &--missing {
+      @apply rounded-sm ring-1 ring-warning;
+    }
+  }
 }

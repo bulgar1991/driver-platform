@@ -184,6 +184,30 @@ public sealed class DispatchController(
         [FromQuery] Guid? driverId, [FromQuery] int take = 200, CancellationToken cancellationToken = default) =>
         Ok(await reviews.ListAsync(driverId, take, cancellationToken));
 
+    [HttpPost("reviews")]
+    public async Task<ActionResult<ReviewDto>> AddReview([FromBody] ManualReviewRequest request, CancellationToken cancellationToken) =>
+        Ok(await reviews.CreateAsync(request, cancellationToken));
+
+    [HttpPut("reviews/{id:guid}")]
+    public async Task<ActionResult<ReviewDto>> UpdateReview(Guid id, [FromBody] ManualReviewRequest request, CancellationToken cancellationToken) =>
+        Ok(await reviews.UpdateAsync(id, request, cancellationToken));
+
+    [HttpDelete("reviews/{id:guid}")]
+    public async Task<IActionResult> DeleteReview(Guid id, CancellationToken cancellationToken)
+    {
+        await reviews.DeleteAsync(id, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpPut("reviews/{id:guid}/photo")]
+    [RequestSizeLimit(Photos.MaxBytes + 64 * 1024)]
+    public async Task<ActionResult<ReviewDto>> ReviewPhoto(Guid id, IFormFile file, CancellationToken cancellationToken) =>
+        Ok(await reviews.SetPhotoAsync(id, await ReadAsync(file, cancellationToken), cancellationToken));
+
+    [HttpDelete("reviews/{id:guid}/photo")]
+    public async Task<ActionResult<ReviewDto>> RemoveReviewPhoto(Guid id, CancellationToken cancellationToken) =>
+        Ok(await reviews.RemovePhotoAsync(id, cancellationToken));
+
     [HttpGet("driver-applications")]
     public async Task<ActionResult<IReadOnlyList<DriverApplicationDto>>> DriverApplications(
         [FromQuery] DriverApplicationStatus? status, CancellationToken cancellationToken) =>

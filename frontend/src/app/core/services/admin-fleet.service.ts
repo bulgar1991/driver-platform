@@ -5,6 +5,7 @@ import {
   Driver,
   DriverRequest,
   DriverPayLine,
+  DriverPayRide,
   DriverRides,
   Review,
   Vehicle,
@@ -14,6 +15,7 @@ import {
   VehicleRefuel,
   VehicleRefuelRequest,
   VehicleRequest,
+  ManualReviewRequest,
 } from '../models'
 import { API_BASE_URL } from '../tokens/api-base-url.token'
 
@@ -67,6 +69,14 @@ export class AdminFleetService {
     return this.http.get<DriverPayLine[]>(`${this.url}/driver-pay`, { params })
   }
 
+  /** Admins only: every ride of the month on a shift, all drivers, with its pay. */
+  driverPayRides(year: number, month: number): Observable<DriverPayRide[]> {
+    const params = new HttpParams().set('year', year).set('month', month)
+    return this.http.get<DriverPayRide[]>(`${this.url}/driver-pay/rides`, {
+      params,
+    })
+  }
+
   saveDriver(request: DriverRequest, id?: string): Observable<Driver> {
     return id
       ? this.http.put<Driver>(`${this.url}/drivers/${id}`, request)
@@ -103,6 +113,25 @@ export class AdminFleetService {
       params = params.set('driverId', driverId)
     }
     return this.http.get<Review[]>(`${this.url}/reviews`, { params })
+  }
+
+  addReview(request: ManualReviewRequest): Observable<Review> {
+    return this.http.post<Review>(`${this.url}/reviews`, request)
+  }
+
+  /** Only reviews added by hand; a client's own stay as written. */
+  updateReview(id: string, request: ManualReviewRequest): Observable<Review> {
+    return this.http.put<Review>(`${this.url}/reviews/${id}`, request)
+  }
+
+  deleteReview(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.url}/reviews/${id}`)
+  }
+
+  setReviewPhoto(id: string, photo: Blob | null): Observable<Review> {
+    return photo
+      ? this.http.put<Review>(`${this.url}/reviews/${id}/photo`, form(photo))
+      : this.http.delete<Review>(`${this.url}/reviews/${id}/photo`)
   }
 
   vehicles(includeInactive = false): Observable<Vehicle[]> {

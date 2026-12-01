@@ -38,6 +38,8 @@ export interface MessageItem {
   assignmentId: string | null
   shiftDate: string | null
   canResend: boolean
+  /** A WhatsApp message that can be sent from the office's own WhatsApp (wa.me). */
+  canOpenWhatsApp: boolean
 }
 
 export interface MessageCounts {

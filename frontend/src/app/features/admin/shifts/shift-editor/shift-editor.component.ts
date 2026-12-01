@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common'
+import { DatePipe, DecimalPipe } from '@angular/common'
 import {
   ChangeDetectionStrategy,
   Component,
@@ -26,6 +26,16 @@ import { AdminDispatchService } from '@/core/services/admin-dispatch.service'
 import { problemMessage } from '@/core/utils/problem'
 import { ButtonComponent } from '@/shared/components/button/button.component'
 import { ADMIN_TEXT } from '@/features/admin/admin-texts'
+import { IconComponent } from '@/shared/components/icon/icon.component'
+import { DurationPipe } from '@/shared/pipes/duration.pipe'
+import { MoneyPipe } from '@/shared/pipes/money.pipe'
+
+/** Local "yyyy-MM-ddTHH:mm" plus minutes, as "HH:mm" (wall-clock arithmetic, no time zone). */
+function addMinutes(local: string, minutes: number): string {
+  const d = new Date(local.slice(0, 16) + ':00Z')
+  d.setUTCMinutes(d.getUTCMinutes() + minutes)
+  return d.toISOString().slice(11, 16)
+}
 
 /**
  * Builds or edits a shift: tick bookings, then pick a driver and a car. The API says who is free
@@ -35,6 +45,10 @@ import { ADMIN_TEXT } from '@/features/admin/admin-texts'
   selector: 'app-shift-editor',
   imports: [
     DatePipe,
+    DecimalPipe,
+    DurationPipe,
+    MoneyPipe,
+    IconComponent,
     FormsModule,
     MatFormField,
     MatLabel,
@@ -77,6 +91,52 @@ export class ShiftEditorComponent {
       (a, b) => a.pickupAt.localeCompare(b.pickupAt)
     )
   })
+
+  protected readonly extraLabel: Record<string, string> = {
+    automatic: $localize`Automatic`,
+    wifi: 'Wi-Fi',
+    dvd: 'DVD',
+    wc: 'WC',
+    wheelchair: $localize`Wheelchair ramp`,
+  }
+
+  /** The ticked rides, in time order. */
+  protected readonly chosen = computed(() =>
+    this.options().filter(b => this.selected().has(b.id))
+  )
+
+  /** What the shift adds up to: hours, rides, distance, money and the biggest group. */
+  protected readonly summary = computed(() => {
+    const rides = this.chosen()
+    if (!rides.length) return null
+    const first = rides[0]
+    const ends = rides.map(b => addMinutes(b.pickupAt, b.durationMinutes))
+    return {
+      day: first.pickupAt.slice(0, 10),
+      start: first.pickupAt.slice(11, 16),
+      end: ends.reduce((a, b) => (b > a ? b : a)),
+      rides: rides.length,
+      km: rides.reduce((t, b) => t + b.distanceKm, 0),
+      minutes: rides.reduce((t, b) => t + b.durationMinutes, 0),
+      revenue: rides.reduce((t, b) => t + b.totalPrice, 0),
+      passengers: Math.max(...rides.map(b => b.passengers)),
+      luggage: Math.max(...rides.map(b => b.largeLuggage + b.smallLuggage)),
+      childSeats: Math.max(...rides.map(b => b.childSeats)),
+    }
+  })
+
+  protected readonly driver = computed(
+    () =>
+      this.availability()?.drivers.find(d => d.id === this.driverId()) ?? null
+  )
+  protected readonly vehicle = computed(
+    () =>
+      this.availability()?.vehicles.find(v => v.id === this.vehicleId()) ?? null
+  )
+
+  protected rideEnd(b: BookingListItem): string {
+    return addMinutes(b.pickupAt, b.durationMinutes)
+  }
 
   protected readonly driverProblems = computed(
     () =>

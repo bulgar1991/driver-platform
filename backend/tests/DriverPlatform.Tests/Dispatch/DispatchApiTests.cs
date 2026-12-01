@@ -321,6 +321,12 @@ public sealed class DispatchApiTests
         Assert.Equal(fleet.Driver.Id, line.DriverId);
         Assert.Equal((1, 45.51m), (line.CompletedRides, line.PayTotal));
         Assert.Equal(HttpStatusCode.Forbidden, (await fleet.Staff.GetAsync($"/api/admin/driver-pay?year={day.Year}&month={day.Month}")).StatusCode);
+        // The whole month at once: every ride on a shift, all drivers, with its pay (the loose ride is not on a shift).
+        var rides = await Read<List<DriverPayRide>>(await admin.GetAsync($"/api/admin/driver-pay/rides?year={day.Year}&month={day.Month}"));
+        Assert.Equal([a.Reference, b.Reference], rides.Select(r => r.Reference));
+        Assert.Equal([45.51m, 30m], rides.Select(r => r.DriverPay));
+        Assert.All(rides, r => Assert.Equal(fleet.Driver.Id, r.DriverId));
+        Assert.Equal(HttpStatusCode.Forbidden, (await fleet.Staff.GetAsync($"/api/admin/driver-pay/rides?year={day.Year}&month={day.Month}")).StatusCode);
     }
 
     [Fact]

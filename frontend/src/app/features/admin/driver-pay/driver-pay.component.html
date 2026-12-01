@@ -121,4 +121,128 @@
       }
     </table>
   </div>
+
+  <section class="driver-pay__rides">
+    <header class="driver-pay__rides-head">
+      <h2 class="driver-pay__title"
+        ><ng-container i18n
+          >All rides of {{ month() + '-01' | date: 'MMMM y' }} ·
+          {{ rides().length }}</ng-container
+        ></h2
+      >
+      <mat-form-field class="driver-pay__filter" subscriptSizing="dynamic">
+        <mat-select
+          i18n-aria-label
+          aria-label="Driver"
+          [value]="driverFilter() ?? ''"
+          (selectionChange)="driverFilter.set($event.value || null)">
+          <mat-option value=""
+            ><ng-container i18n>All drivers</ng-container></mat-option
+          >
+          @for (d of rideDrivers(); track d.id) {
+            <mat-option [value]="d.id">{{ d.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </header>
+
+    <div class="driver-pay__table-wrap">
+      <table class="driver-pay__table driver-pay__table--rides">
+        <thead>
+          <tr>
+            <th><ng-container i18n>Pickup</ng-container></th>
+            <th><ng-container i18n>Driver</ng-container></th>
+            <th><ng-container i18n>Route</ng-container></th>
+            <th class="driver-pay__number"
+              ><ng-container i18n>Distance</ng-container></th
+            >
+            <th class="driver-pay__number"
+              ><ng-container i18n>Client price</ng-container></th
+            >
+            <th class="driver-pay__number"
+              ><ng-container i18n>Driver pay</ng-container></th
+            >
+            <th><ng-container i18n>Status</ng-container></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of days(); track d.date) {
+            <tr class="driver-pay__day">
+              <th colspan="5" class="capitalize">{{
+                d.date | date: 'EEEE d MMMM'
+              }}</th>
+              <td class="driver-pay__number driver-pay__salary">{{
+                d.pay | money
+              }}</td>
+              <td></td>
+            </tr>
+            @for (r of d.rides; track r.bookingId) {
+              <tr>
+                <td class="driver-pay__nowrap">
+                  <strong>{{ r.pickupAt | date: 'HH:mm' }}</strong>
+                  <span class="driver-pay__muted block">{{ r.reference }}</span>
+                </td>
+                <td>
+                  <a
+                    class="driver-pay__name"
+                    [routerLink]="['/admin/drivers', r.driverId, 'rides']"
+                    [queryParams]="{ month: month() }"
+                    >{{ r.driverName }}</a
+                  >
+                  <span class="driver-pay__muted block">{{
+                    r.vehiclePlate
+                  }}</span>
+                </td>
+                <td>
+                  <div class="driver-pay__route">
+                    <span>{{ r.pickupAddress }}</span>
+                    <span class="driver-pay__muted"
+                      >→ {{ r.dropoffAddress }}</span
+                    >
+                  </div>
+                </td>
+                <td class="driver-pay__number driver-pay__nowrap"
+                  >{{ r.distanceKm | number: '1.0-1' }} km</td
+                >
+                <td class="driver-pay__number driver-pay__nowrap">{{
+                  r.totalPrice | money: r.currency
+                }}</td>
+                <td class="driver-pay__number">
+                  <mat-form-field
+                    class="driver-pay__pay-input"
+                    [class.driver-pay__pay-input--missing]="
+                      r.driverPay === null && r.status === 'Completed'
+                    "
+                    subscriptSizing="dynamic">
+                    <input
+                      matInput
+                      #pay
+                      type="number"
+                      min="0"
+                      step="0.5"
+                      inputmode="decimal"
+                      [placeholder]="currency"
+                      [attr.aria-label]="tx.pay(r.reference)"
+                      [value]="r.driverPay ?? ''"
+                      (change)="savePay(r, pay.value)"
+                      (keydown.enter)="pay.blur()" />
+                  </mat-form-field>
+                  @if (payState()[r.bookingId]; as message) {
+                    <span class="driver-pay__muted block">{{ message }}</span>
+                  }
+                </td>
+                <td><app-status-badge [status]="r.status" /></td>
+              </tr>
+            }
+          } @empty {
+            <tr>
+              <td colspan="7" class="driver-pay__muted">
+                <ng-container i18n>No rides on shifts this month.</ng-container>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
 </div>

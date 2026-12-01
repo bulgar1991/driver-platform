@@ -148,6 +148,10 @@ export interface DriverOption {
   name: string
   available: boolean
   problems: string[]
+  phone: string
+  email: string | null
+  languages: string[]
+  notes: string | null
 }
 
 export interface VehicleOptionAvailability {
@@ -157,6 +161,12 @@ export interface VehicleOptionAvailability {
   category: VehicleCategory
   available: boolean
   problems: string[]
+  color: string | null
+  seats: number
+  luggageCapacity: number
+  childSeatsAvailable: number
+  /** automatic, wifi, dvd, wc, wheelchair */
+  extras: string[]
 }
 
 export interface Availability {

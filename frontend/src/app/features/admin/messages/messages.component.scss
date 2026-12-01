@@ -170,6 +170,11 @@
     &--strong {
       @apply border-gold/60 px-3 text-[11px] uppercase tracking-widest text-gold;
     }
+
+    // WhatsApp's own green: send it by hand from the office's phone.
+    &--wa {
+      @apply border-[#25D366]/60 text-[#25D366] hover:border-[#25D366] hover:text-[#25D366];
+    }
   }
 
   &__status {

@@ -7,7 +7,11 @@
 
   // The global rule makes form fields full width; the box sets the width.
   &__filter {
-    @apply w-full sm:w-72;
+    @apply flex w-full flex-wrap items-center gap-3 sm:w-auto;
+
+    mat-form-field {
+      @apply w-full sm:w-72;
+    }
   }
 
   &__label {
@@ -43,7 +47,31 @@
   }
 
   &__body {
-    @apply min-w-0;
+    @apply flex min-w-0 flex-1 flex-col gap-1;
+  }
+
+  &__photo {
+    @apply h-14 w-14 shrink-0 rounded-full border border-ink-600 object-cover;
+  }
+
+  &__author {
+    @apply font-semibold text-ivory;
+  }
+
+  &__tags {
+    @apply flex flex-wrap gap-1.5;
+  }
+
+  &__tag {
+    @apply rounded-sm bg-ink-700 px-1.5 py-0.5 text-[10px] uppercase tracking-widest text-ivory-300;
+
+    &--on {
+      @apply bg-success/15 text-success;
+    }
+  }
+
+  &__actions {
+    @apply flex shrink-0 items-start gap-1 sm:ml-auto;
   }
 
   &__comment {
@@ -56,5 +84,45 @@
 
   &__empty {
     @apply px-4 py-6 text-center text-sm;
+  }
+}
+
+.review-form {
+  @apply flex flex-col gap-3;
+
+  &__top {
+    @apply flex flex-col gap-4 sm:flex-row sm:items-start;
+  }
+
+  &__main {
+    @apply flex min-w-0 flex-1 flex-col gap-2;
+  }
+
+  &__stars {
+    @apply flex items-center gap-1;
+  }
+
+  &__star {
+    @apply flex h-9 w-9 items-center justify-center rounded-sm text-ink-500 transition-colors hover:text-gold-300;
+
+    app-icon {
+      @apply h-7 w-7;
+    }
+
+    &--on {
+      @apply text-gold;
+    }
+  }
+
+  &__stars-text {
+    @apply ml-2 text-xs text-ivory-400;
+  }
+
+  &__grid {
+    @apply grid grid-cols-1 gap-x-4 sm:grid-cols-3;
+  }
+
+  &__actions {
+    @apply flex justify-end gap-3 border-t border-ink-700 pt-4;
   }
 }

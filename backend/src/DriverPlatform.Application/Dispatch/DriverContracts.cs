@@ -136,6 +136,24 @@ public sealed record DriverPayRequest
 }
 
 /// <summary>One driver's line in the monthly salary list.</summary>
+/// <summary>One ride of the month on the Driver pay page, with the pay typed for it.</summary>
+public sealed record DriverPayRide(
+    Guid BookingId,
+    string Reference,
+    /// <summary>Local time at the pickup.</summary>
+    DateTime PickupAt,
+    Guid DriverId,
+    string DriverName,
+    string PickupAddress,
+    string DropoffAddress,
+    decimal DistanceKm,
+    int DurationMinutes,
+    BookingStatus Status,
+    string VehiclePlate,
+    decimal TotalPrice,
+    string Currency,
+    decimal? DriverPay);
+
 public sealed record DriverPayLine(
     Guid DriverId,
     string DriverName,

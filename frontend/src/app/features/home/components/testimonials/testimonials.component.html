@@ -60,13 +60,25 @@
                     >“{{ t.comment }}”</blockquote
                   >
                   <figcaption class="testimonials__author">
-                    <span class="testimonials__avatar" aria-hidden="true">{{
-                      t.author.charAt(0)
-                    }}</span>
+                    @if (t.photo) {
+                      <img
+                        class="testimonials__avatar testimonials__avatar--photo"
+                        [src]="t.photo"
+                        alt=""
+                        loading="lazy"
+                        width="48"
+                        height="48" />
+                    } @else {
+                      <span class="testimonials__avatar" aria-hidden="true">{{
+                        t.author.charAt(0)
+                      }}</span>
+                    }
                     <span>
                       <strong class="testimonials__name">{{ t.author }}</strong>
-                      <span class="testimonials__meta"
-                        >{{ vehicleName(t.vehicleCategory) }} ·
+                      <span class="testimonials__meta">
+                        @if (t.vehicleCategory) {
+                          {{ vehicleName(t.vehicleCategory) }} ·
+                        }
                         {{ t.date | date: 'MMMM y' }}</span
                       >
                     </span>

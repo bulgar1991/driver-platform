@@ -7,6 +7,8 @@ export interface Testimonial {
   comment: string
   date: string
   vehicleCategory: string
+  /** Picture URL, when the office added one. */
+  photo?: string | null
 }
 
 export type DriverLicenceKind = 'Ncc' | 'Taxi' | 'ProfessionalOnly'

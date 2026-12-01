@@ -99,6 +99,25 @@ export interface DriverRides {
   ridesWithoutPay: number | null
 }
 
+/** One ride of the month on the Driver pay page, all drivers. */
+export interface DriverPayRide {
+  bookingId: string
+  reference: string
+  /** Local time at the pickup. */
+  pickupAt: string
+  driverId: string
+  driverName: string
+  pickupAddress: string
+  dropoffAddress: string
+  distanceKm: number
+  durationMinutes: number
+  status: BookingStatus
+  vehiclePlate: string
+  totalPrice: number
+  currency: string
+  driverPay: number | null
+}
+
 /** One driver's line in the monthly salary list. */
 export interface DriverPayLine {
   driverId: string
