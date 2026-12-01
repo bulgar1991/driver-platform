@@ -39,6 +39,8 @@ internal sealed partial class EnglishTexts
         $"Only {minutes} min between {earlier} and {later}, plus the drive to the next pickup.";
     public override string MarkedNotAvailable => "Marked as not available";
     public override string OnAnotherShift => "Already on another shift at this time";
+    public override string DriverOnTwoShifts(string driver) => $"{driver} is on two shifts at the same time.";
+    public override string VehicleOnTwoShifts(string plate) => $"{plate} is in two shifts at the same time.";
     public override string AbsentOn(string reason, DateOnly date) => $"{reason} on {date:dd.MM.yyyy} (attendance calendar)";
     public override string NotEmployed => "Not employed on this date";
     public override string GiveBothTimes => "Give both the start and the end time, or neither for a whole day.";

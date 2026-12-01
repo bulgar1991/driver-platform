@@ -49,6 +49,7 @@ public sealed class DashboardService(IAppDbContext db, TimeProvider clock) : IDa
             await db.Bookings.CountAsync(b => b.Status == BookingStatus.AwaitingPayment && b.PickupAt > now, cancellationToken),
             await db.Assignments.CountAsync(a => (a.Status == AssignmentStatus.Draft || a.Status == AssignmentStatus.Sent || a.Status == AssignmentStatus.Seen) && a.EndsAt > now, cancellationToken),
             nextUnassigned.Select(b => b.ToListItem()).ToList(),
-            alerts);
+            alerts,
+            await ShiftClashes.FindAsync(db, dayStart, cancellationToken));
     }
 }

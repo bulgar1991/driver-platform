@@ -28,6 +28,37 @@
     }
   </ul>
 
+  @if (data()?.clashes?.length) {
+    <section class="dashboard__card dashboard__card--danger" role="alert">
+      <h2 class="dashboard__title"
+        ><ng-container i18n>Time clashes to fix</ng-container></h2
+      >
+      <p class="dashboard__muted" i18n
+        >A ride's time changed after it was assigned (for example by
+        Booking.com), and now a driver or car is in two places at once. Open the
+        day and move a ride to another driver or shift.</p
+      >
+      <ul class="dashboard__list">
+        @for (c of data()!.clashes; track c.shiftId + c.problem) {
+          <li class="dashboard__row dashboard__row--danger">
+            <span class="dashboard__time">{{
+              c.startsAt | date: 'EEE d, HH:mm'
+            }}</span>
+            <span class="dashboard__text">
+              <a
+                class="dashboard__ref"
+                routerLink="/admin/shifts"
+                [queryParams]="{ view: 'day', date: c.startsAt.slice(0, 10) }"
+                >{{ c.driverName }}</a
+              >
+              {{ c.problem }}
+            </span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
   @if (data(); as d) {
     <div class="dashboard__columns">
       <section class="dashboard__card">

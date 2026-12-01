@@ -38,6 +38,8 @@ internal sealed partial class ItalianTexts
         $"Solo {minutes} min tra {earlier} e {later}, più il tragitto fino alla partenza successiva.";
     public override string MarkedNotAvailable => "Segnato come non disponibile";
     public override string OnAnotherShift => "Già in un altro turno a quest'ora";
+    public override string DriverOnTwoShifts(string driver) => $"{driver} è in due turni alla stessa ora.";
+    public override string VehicleOnTwoShifts(string plate) => $"{plate} è in due turni alla stessa ora.";
     public override string AbsentOn(string reason, DateOnly date) => $"{reason} il {date:dd.MM.yyyy} (calendario presenze)";
     public override string NotEmployed => "Non in servizio in questa data";
     public override string GiveBothTimes => "Indicare sia l'ora di inizio sia quella di fine, oppure nessuna per l'intera giornata.";

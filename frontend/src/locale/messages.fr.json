@@ -1629,6 +1629,8 @@
     "7387635272539030076": "nouveau",
     "6396270134232197895": "Chaque jour liste les clients qui voyagent ce jour-là. Or : leur première course avec nous ; bleu : réservé via un partenaire. Cliquez sur un client pour ouvrir sa fiche.",
     "5388256227963338720": "Chaque course d'aujourd'hui à la fin du mois a un chauffeur.",
-    "6231831394559983732": "À attribuer (ce mois-ci)"
+    "6231831394559983732": "À attribuer (ce mois-ci)",
+    "6669426836812965158": "Conflits d'horaire à régler",
+    "5594220868776255506": "L'heure d'une course a changé après son attribution (par exemple par Booking.com) et un chauffeur ou une voiture se trouve maintenant à deux endroits en même temps. Ouvrez la journée et passez une course à un autre chauffeur ou service."
   }
 }

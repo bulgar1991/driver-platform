@@ -174,6 +174,15 @@ export interface Availability {
   vehicles: VehicleOptionAvailability[]
 }
 
+/** A shift whose times no longer work (e.g. Booking.com moved a pickup after it was assigned). */
+export interface ShiftClash {
+  shiftId: string
+  /** Office time, no zone. */
+  startsAt: string
+  driverName: string
+  problem: string
+}
+
 export interface DocumentAlert {
   owner: string
   kind: 'Driver' | 'Vehicle'
@@ -192,6 +201,7 @@ export interface Dashboard {
   shiftsToConfirm: number
   nextUnassigned: BookingListItem[]
   documentAlerts: DocumentAlert[]
+  clashes: ShiftClash[]
 }
 
 /** A new customer registered with an office booking (the "Customer record" popup). */

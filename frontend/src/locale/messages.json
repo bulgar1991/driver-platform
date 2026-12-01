@@ -511,6 +511,8 @@
     "1522086545744326744": "Customer saved.",
     "6570363013146073520": "Dashboard",
     "4146830966635061119": "Welcome,",
+    "6669426836812965158": "Time clashes to fix",
+    "5594220868776255506": "A ride's time changed after it was assigned (for example by Booking.com), and now a driver or car is in two places at once. Open the day and move a ride to another driver or shift.",
     "7113676375700236561": "Next rides to assign",
     "399507695316840119": "{$INTERPOLATION} · {$INTERPOLATION_1} pax",
     "5388256227963338720": "Every ride from today to the end of the month has a driver.",

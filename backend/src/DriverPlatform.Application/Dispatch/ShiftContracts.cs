@@ -75,4 +75,5 @@ public sealed record DashboardResponse(
     int AwaitingPayment,
     int ShiftsToConfirm,
     IReadOnlyList<BookingListItem> NextUnassigned,
-    IReadOnlyList<DocumentAlert> DocumentAlerts);
+    IReadOnlyList<DocumentAlert> DocumentAlerts,
+    IReadOnlyList<ShiftClash> Clashes);

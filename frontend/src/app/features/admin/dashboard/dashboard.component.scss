@@ -35,6 +35,11 @@
 
   &__card {
     @apply flex min-w-0 flex-col gap-4 rounded-sm border border-ink-600 bg-ink-900 p-5;
+
+    // Something to fix now: red, above everything else.
+    &--danger {
+      @apply border-danger bg-danger/10;
+    }
   }
 
   &__title {

@@ -38,6 +38,8 @@ internal sealed partial class FrenchTexts
         $"Seulement {minutes} min entre {earlier} et {later}, plus le trajet jusqu'à la prise en charge suivante.";
     public override string MarkedNotAvailable => "Indiqué comme indisponible";
     public override string OnAnotherShift => "Déjà dans un autre service à cette heure";
+    public override string DriverOnTwoShifts(string driver) => $"{driver} a deux services à la même heure.";
+    public override string VehicleOnTwoShifts(string plate) => $"{plate} est dans deux services à la même heure.";
     public override string AbsentOn(string reason, DateOnly date) => $"{reason} le {date:dd.MM.yyyy} (calendrier des présences)";
     public override string NotEmployed => "Pas en service à cette date";
     public override string GiveBothTimes => "Indiquez l'heure de début et de fin, ou aucune pour une journée entière.";

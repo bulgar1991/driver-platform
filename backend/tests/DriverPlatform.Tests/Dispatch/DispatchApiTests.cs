@@ -210,6 +210,60 @@ public sealed class DispatchApiTests
     }
 
     [Fact]
+    public async Task One_driver_cannot_take_two_bookings_at_the_same_time()
+    {
+        using var factory = new ApiFactory();
+        var fleet = await FleetAsync(factory);
+        var client = factory.CreateClient();
+        var at10 = TestData.QuietPickup().Date.AddHours(10);
+        var first = (await FindBooking(fleet.Staff, (await client.BookAndPayAsync(TestData.Trip() with { PickupAt = at10 })).Reference)).Id;
+        var second = (await FindBooking(fleet.Staff, (await client.BookAndPayAsync(TestData.Trip() with { PickupAt = at10 })).Reference)).Id;
+
+        // Both 10:00 rides in one shift: blocked.
+        var together = await CreateShift(fleet.Staff, fleet.Driver.Id, fleet.Sedan.Id, first, second);
+        Assert.Equal(HttpStatusCode.BadRequest, together.StatusCode);
+
+        // One shift at 10:00, then a second shift for the same driver at 10:00: blocked; another driver can take it.
+        await Read<ShiftResult>(await CreateShift(fleet.Staff, fleet.Driver.Id, fleet.Sedan.Id, first), HttpStatusCode.Created);
+        var sameDriver = await CreateShift(fleet.Staff, fleet.Driver.Id, fleet.Van.Id, second);
+        Assert.Equal(HttpStatusCode.BadRequest, sameDriver.StatusCode);
+        Assert.Contains("another shift", await sameDriver.Content.ReadAsStringAsync());
+        await Read<ShiftResult>(await CreateShift(fleet.Staff, fleet.OtherDriver.Id, fleet.Van.Id, second), HttpStatusCode.Created);
+    }
+
+    [Fact]
+    public async Task A_pickup_moved_after_assigning_shows_a_clash_on_the_dashboard()
+    {
+        using var factory = new ApiFactory();
+        var fleet = await FleetAsync(factory);
+        var client = factory.CreateClient();
+        var day = TestData.QuietPickup().Date;
+        var morning = await client.BookAndPayAsync(TestData.Trip() with { PickupAt = day.AddHours(9) });
+        var noon = await client.BookAndPayAsync(TestData.Trip() with { PickupAt = day.AddHours(13) });
+        var morningId = (await FindBooking(fleet.Staff, morning.Reference)).Id;
+        var noonId = (await FindBooking(fleet.Staff, noon.Reference)).Id;
+        await Read<ShiftResult>(await CreateShift(fleet.Staff, fleet.Driver.Id, fleet.Sedan.Id, morningId), HttpStatusCode.Created);
+        var later = await Read<ShiftResult>(await CreateShift(fleet.Staff, fleet.Driver.Id, fleet.Sedan.Id, noonId), HttpStatusCode.Created);
+        Assert.Empty((await fleet.Staff.GetFromJsonAsync<DashboardResponse>("/api/admin/dashboard", TestData.Json))!.Clashes);
+
+        // As a Booking.com change would: the 13:00 ride now starts at 9:00 too.
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var booking = await db.Bookings.Include(b => b.Assignment).SingleAsync(b => b.Id == noonId);
+            var moved = booking.PickupAt - OfficeTime.ToUtc(day.AddHours(9))!.Value;
+            booking.PickupAt -= moved;
+            booking.Assignment!.StartsAt -= moved;
+            booking.Assignment.EndsAt -= moved;
+            await db.SaveChangesAsync();
+        }
+
+        var clashes = (await fleet.Staff.GetFromJsonAsync<DashboardResponse>("/api/admin/dashboard", TestData.Json))!.Clashes;
+        Assert.Contains(clashes, c => c.ShiftId == later.Shift.Id && c.Problem.Contains("two shifts") && c.Problem.Contains(fleet.Driver.FirstName));
+        Assert.Contains(clashes, c => c.Problem.Contains("GA123BC"));
+    }
+
+    [Fact]
     public async Task The_shift_comes_as_a_whatsapp_text_for_the_drivers_number()
     {
         using var factory = new ApiFactory();

@@ -20,6 +20,8 @@ public abstract partial class Texts
     public abstract string TightGap(int minutes, string earlier, string later);
     public abstract string MarkedNotAvailable { get; }
     public abstract string OnAnotherShift { get; }
+    public abstract string DriverOnTwoShifts(string driver);
+    public abstract string VehicleOnTwoShifts(string plate);
     public abstract string AbsentOn(string reason, DateOnly date);
     public abstract string NotEmployed { get; }
     public abstract string GiveBothTimes { get; }

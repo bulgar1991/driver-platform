@@ -1629,6 +1629,8 @@
     "7387635272539030076": "neu",
     "6396270134232197895": "Jeder Tag listet die Kunden, die an diesem Tag fahren. Gold: ihre erste Fahrt bei uns; blau: über einen Partner gebucht. Klicken Sie auf einen Kunden, um seine Karte zu öffnen.",
     "5388256227963338720": "Jede Fahrt von heute bis Monatsende hat einen Fahrer.",
-    "6231831394559983732": "Zuzuweisen (dieser Monat)"
+    "6231831394559983732": "Zuzuweisen (dieser Monat)",
+    "6669426836812965158": "Zeitkonflikte zu lösen",
+    "5594220868776255506": "Die Zeit einer Fahrt hat sich nach der Zuweisung geändert (zum Beispiel durch Booking.com), und jetzt ist ein Fahrer oder Auto an zwei Orten gleichzeitig. Öffne den Tag und gib eine Fahrt einem anderen Fahrer oder einer anderen Schicht."
   }
 }

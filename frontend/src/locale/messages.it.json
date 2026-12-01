@@ -1629,6 +1629,8 @@
     "7387635272539030076": "nuovo",
     "6396270134232197895": "Ogni giorno elenca i clienti che viaggiano quel giorno. Oro: la loro prima corsa con noi; blu: prenotato tramite un partner. Clicca un cliente per aprirne la scheda.",
     "5388256227963338720": "Ogni corsa da oggi alla fine del mese ha un autista.",
-    "6231831394559983732": "Da assegnare (questo mese)"
+    "6231831394559983732": "Da assegnare (questo mese)",
+    "6669426836812965158": "Sovrapposizioni da risolvere",
+    "5594220868776255506": "L'orario di una corsa è cambiato dopo l'assegnazione (per esempio da Booking.com) e ora un autista o un'auto è in due posti contemporaneamente. Apri il giorno e sposta una corsa su un altro autista o turno."
   }
 }
