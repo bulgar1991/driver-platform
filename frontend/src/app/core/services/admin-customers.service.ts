@@ -4,7 +4,9 @@ import { Observable } from 'rxjs'
 import {
   CustomerDetail,
   CustomerList,
+  CustomerFilter,
   CustomerListItem,
+  CustomerMonth,
   CustomerQuery,
   CustomerRequest,
 } from '../models'
@@ -25,6 +27,21 @@ export class AdminCustomersService {
     return this.http.get<CustomerListItem[]>(`${this.url}/export`, {
       params: params(query),
     })
+  }
+
+  /** Who rides on each day of a month, with the same search and filter as the list. */
+  month(
+    year: number,
+    month: number,
+    search: string,
+    filter: CustomerFilter
+  ): Observable<CustomerMonth> {
+    let p = new HttpParams()
+      .set('year', year)
+      .set('month', month)
+      .set('filter', filter)
+    if (search.trim()) p = p.set('search', search.trim())
+    return this.http.get<CustomerMonth>(`${this.url}/month`, { params: p })
   }
 
   get(id: string): Observable<CustomerDetail> {

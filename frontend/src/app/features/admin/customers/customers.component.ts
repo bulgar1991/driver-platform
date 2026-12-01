@@ -1,4 +1,5 @@
 import { DatePipe, DecimalPipe } from '@angular/common'
+import { CustomerDay, CustomerMonth } from '@/core/models'
 import {
   ChangeDetectionStrategy,
   Component,
@@ -80,6 +81,7 @@ export class CustomersComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef)
 
   protected readonly today = todayInOffice()
+  protected readonly websiteLabel = $localize`Website`
   protected readonly filters: { value: CustomerFilter; label: string }[] = [
     { value: 'All', label: $localize`All` },
     { value: 'Upcoming', label: $localize`With a ride booked` },
@@ -106,6 +108,51 @@ export class CustomersComponent implements OnInit {
   protected readonly sort = signal<CustomerSort>('LastRide')
   protected readonly page = signal(1)
   protected readonly list = signal<CustomerList | null>(null)
+
+  /** Month: who rides on each day of the month; List: the table of customers. */
+  protected readonly view = signal<'month' | 'list'>('month')
+  protected readonly monthShown = signal(todayInOffice().slice(0, 7))
+  protected readonly monthData = signal<CustomerMonth | null>(null)
+  protected readonly monthLoading = signal(false)
+  protected readonly monthWeeks = computed(() => {
+    const month = this.monthShown()
+    const byDay = new Map<string, CustomerDay[]>()
+    for (const c of this.monthData()?.days ?? []) {
+      byDay.set(c.date, [...(byDay.get(c.date) ?? []), c])
+    }
+    const [y, m] = month.split('-').map(Number)
+    const first = `${month}-01`
+    const last = `${month}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}`
+    const addDay = (d: string, n: number) =>
+      new Date(Date.parse(d + 'T00:00:00Z') + n * 86_400_000)
+        .toISOString()
+        .slice(0, 10)
+    const weekday = new Date(first + 'T00:00:00Z').getUTCDay()
+    const weeks: {
+      date: string
+      inMonth: boolean
+      customers: CustomerDay[]
+      newOnes: number
+      spent: number
+    }[][] = []
+    let d = addDay(first, -((weekday + 6) % 7))
+    while (d <= last) {
+      const week = []
+      for (let i = 0; i < 7; i++, d = addDay(d, 1)) {
+        const inMonth = d >= first && d <= last
+        const customers = inMonth ? (byDay.get(d) ?? []) : []
+        week.push({
+          date: d,
+          inMonth,
+          customers,
+          newOnes: customers.filter(c => c.firstRide).length,
+          spent: customers.reduce((t, c) => t + c.spent, 0),
+        })
+      }
+      weeks.push(week)
+    }
+    return weeks
+  })
   protected readonly loading = signal(false)
   protected readonly exporting = signal(false)
   protected readonly error = signal<string | null>(null)
@@ -140,6 +187,9 @@ export class CustomersComponent implements OnInit {
 
   ngOnInit(): void {
     const p = this.route.snapshot.queryParamMap
+    if (p.get('view') === 'list') this.view.set('list')
+    const month = p.get('month')
+    if (month && /^\d{4}-\d{2}$/.test(month)) this.monthShown.set(month)
     this.search.set(p.get('search') ?? '')
     this.filter.set((p.get('filter') as CustomerFilter) ?? 'All')
     this.sort.set((p.get('sort') as CustomerSort) ?? 'LastRide')
@@ -156,6 +206,44 @@ export class CustomersComponent implements OnInit {
     this.load()
     const open = p.get('open')
     if (open) this.open(open)
+  }
+
+  protected setView(view: 'month' | 'list'): void {
+    if (view === this.view()) return
+    this.view.set(view)
+    this.load()
+  }
+
+  protected shiftMonth(step: number): void {
+    const [y, m] = this.monthShown().split('-').map(Number)
+    this.monthShown.set(
+      new Date(Date.UTC(y, m - 1 + step, 1)).toISOString().slice(0, 7)
+    )
+    this.loadMonth()
+  }
+
+  protected thisMonth(): void {
+    this.monthShown.set(this.today.slice(0, 7))
+    this.loadMonth()
+  }
+
+  protected dayTitle(c: CustomerDay): string {
+    return [
+      c.name + (c.partnerName ? ` · ${c.partnerName}` : ''),
+      `${c.rides} · ${c.spent} ${this.monthData()?.currency ?? ''}`,
+    ].join('\n')
+  }
+
+  private loadMonth(): void {
+    const [y, m] = this.monthShown().split('-').map(Number)
+    this.monthLoading.set(true)
+    this.api
+      .month(y, m, this.search(), this.filter())
+      .pipe(finalize(() => this.monthLoading.set(false)))
+      .subscribe({
+        next: d => this.monthData.set(d),
+        error: err => this.error.set(problemMessage(err)),
+      })
   }
 
   protected typedSearch(value: string): void {
@@ -325,6 +413,12 @@ export class CustomersComponent implements OnInit {
         search: q.search.trim() || null,
         filter: q.filter === 'All' ? null : q.filter,
         sort: q.sort === 'LastRide' ? null : q.sort,
+        view: this.view() === 'list' ? 'list' : null,
+        month:
+          this.view() === 'month' &&
+          this.monthShown() !== this.today.slice(0, 7)
+            ? this.monthShown()
+            : null,
         open: null,
       },
       queryParamsHandling: 'merge',
@@ -332,6 +426,8 @@ export class CustomersComponent implements OnInit {
     })
     this.loading.set(true)
     this.error.set(null)
+    // The totals come from the list; the month view also needs its days.
+    if (this.view() === 'month') this.loadMonth()
     this.api
       .list(q)
       .pipe(finalize(() => this.loading.set(false)))

@@ -62,6 +62,32 @@ public sealed class CustomerTests
     }
 
     [Fact]
+    public async Task The_month_calendar_shows_who_rides_each_day_and_marks_a_first_ride()
+    {
+        using var factory = new ApiFactory();
+        var staff = await factory.CreateDispatcherClientAsync();
+        var web = factory.CreateClient();
+        await web.BookAndPayAsync();
+        await web.BookAndPayAsync(TestData.Trip() with { PickupAt = TestData.QuietPickup().AddDays(1) });
+        var when = TestData.QuietPickup();
+
+        var month = await staff.GetFromJsonAsync<CustomerMonth>(
+            $"/api/admin/customers/month?year={when.Year}&month={when.Month}", TestData.Json);
+        var days = month!.Days.Where(d => d.Name == "Maria Rossi").OrderBy(d => d.Date).ToList();
+        Assert.NotEmpty(days);
+        Assert.True(days[0].FirstRide);
+        Assert.All(days.Skip(1), d => Assert.False(d.FirstRide));
+        Assert.True(days.Sum(d => d.Rides) >= 1);
+        Assert.All(days, d => Assert.True(d.Spent > 0));
+
+        var nobody = await staff.GetFromJsonAsync<CustomerMonth>(
+            $"/api/admin/customers/month?year={when.Year}&month={when.Month}&search=keller", TestData.Json);
+        Assert.Empty(nobody!.Days);
+        var badMonth = await staff.GetAsync("/api/admin/customers/month?year=2026&month=13");
+        Assert.Equal(HttpStatusCode.BadRequest, badMonth.StatusCode);
+    }
+
+    [Fact]
     public async Task Needs_a_staff_login()
     {
         using var factory = new ApiFactory();

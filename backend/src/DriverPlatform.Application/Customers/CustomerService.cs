@@ -65,6 +65,27 @@ public sealed record CustomerListItem(
     DateOnly? LastRide,
     DateOnly? NextRide);
 
+/// <summary>The month calendar of Customers: which filters apply, and the month.</summary>
+public sealed record CustomerMonthQuery
+{
+    [Range(2000, 2100)]
+    public int Year { get; init; }
+    [Range(1, 12)]
+    public int Month { get; init; }
+    [MaxLength(100)]
+    public string? Search { get; init; }
+    public CustomerFilter Filter { get; init; }
+}
+
+/// <summary>A customer on a day of the month: their rides that day (office time).</summary>
+/// <param name="FirstPickup">Office time of their first pickup that day.</param>
+/// <param name="FirstRide">That day holds their very first ride with us (a new customer).</param>
+public sealed record CustomerDay(
+    DateOnly Date, Guid ClientId, string Name, string? PartnerName, int Rides, int Cancelled, decimal Spent,
+    DateTime FirstPickup, bool FirstRide);
+
+public sealed record CustomerMonth(int Year, int Month, IReadOnlyList<CustomerDay> Days, string Currency);
+
 public sealed record CustomerSummary(int Customers, int Returning, int Upcoming, decimal Spent);
 
 public sealed record CustomerList(
@@ -124,6 +145,8 @@ public interface ICustomerService
 {
     Task<CustomerList> ListAsync(CustomerQuery query, CancellationToken cancellationToken);
     Task<IReadOnlyList<CustomerListItem>> ExportAsync(CustomerQuery query, CancellationToken cancellationToken);
+    /// <summary>Who rides on each day of a month (the customers matching the filters).</summary>
+    Task<CustomerMonth> MonthAsync(CustomerMonthQuery query, CancellationToken cancellationToken);
     Task<CustomerDetail> GetAsync(Guid id, CancellationToken cancellationToken);
     Task<CustomerDetail> UpdateAsync(Guid id, CustomerRequest request, CancellationToken cancellationToken);
 }
@@ -166,6 +189,52 @@ public sealed class CustomerService(IAppDbContext db, IAuditLogger audit, TimePr
 
     public async Task<IReadOnlyList<CustomerListItem>> ExportAsync(CustomerQuery query, CancellationToken cancellationToken) =>
         (await Sorted(Rows(query), query.Sort).Take(MaxExport).ToListAsync(cancellationToken)).Select(ToItem).ToList();
+
+    public async Task<CustomerMonth> MonthAsync(CustomerMonthQuery query, CancellationToken cancellationToken)
+    {
+        var (start, end) = OfficeTime.Month(query.Year, query.Month);
+        var ids = Rows(new CustomerQuery { Search = query.Search, Filter = query.Filter }).Select(r => r.Client.Id);
+        var bookings = await db.Bookings.AsNoTracking()
+            .Where(b => ids.Contains(b.ClientId) && b.PickupAt >= start && b.PickupAt < end
+                && b.Status != BookingStatus.AwaitingPayment)
+            .Select(b => new
+            {
+                b.ClientId,
+                b.Client.FirstName,
+                b.Client.LastName,
+                Partner = b.Partner == null ? null : b.Partner.Name,
+                b.PickupAt,
+                b.Status,
+                b.TotalPrice,
+            })
+            .ToListAsync(cancellationToken);
+        var clients = bookings.Select(b => b.ClientId).Distinct().ToList();
+        // The day of each customer's very first ride (not cancelled), to mark new customers.
+        var firsts = await db.Bookings.AsNoTracking()
+            .Where(b => clients.Contains(b.ClientId)
+                && b.Status != BookingStatus.AwaitingPayment && b.Status != BookingStatus.Cancelled)
+            .GroupBy(b => b.ClientId)
+            .Select(g => new { ClientId = g.Key, First = g.Min(b => b.PickupAt) })
+            .ToListAsync(cancellationToken);
+        var firstDay = firsts.ToDictionary(f => f.ClientId, f => DateOnly.FromDateTime(OfficeTime.ToLocal(f.First)));
+
+        var days = bookings
+            .Select(b => new { Booking = b, Local = OfficeTime.ToLocal(b.PickupAt) })
+            .GroupBy(x => (Day: DateOnly.FromDateTime(x.Local), x.Booking.ClientId))
+            .Select(g =>
+            {
+                var first = g.OrderBy(x => x.Local).First();
+                var kept = g.Where(x => x.Booking.Status != BookingStatus.Cancelled).ToList();
+                return new CustomerDay(
+                    g.Key.Day, g.Key.ClientId, $"{first.Booking.FirstName} {first.Booking.LastName}".Trim(),
+                    g.Select(x => x.Booking.Partner).FirstOrDefault(p => p != null),
+                    g.Count(), g.Count() - kept.Count, kept.Sum(x => x.Booking.TotalPrice), first.Local,
+                    firstDay.TryGetValue(g.Key.ClientId, out var d) && d == g.Key.Day);
+            })
+            .OrderBy(d => d.Date).ThenBy(d => d.FirstPickup)
+            .ToList();
+        return new CustomerMonth(query.Year, query.Month, days, PricingDefaults.Currency);
+    }
 
     public async Task<CustomerDetail> GetAsync(Guid id, CancellationToken cancellationToken)
     {

@@ -6,17 +6,41 @@
         ><ng-container i18n>Customers</ng-container></h1
       >
     </div>
-    <button
-      appButton
-      variant="outline"
-      size="sm"
-      type="button"
-      [disabled]="exporting() || !list()?.total"
-      (click)="exportExcel()"
-      ><app-icon name="download" />&ngsp;<ng-container i18n
-        >Excel</ng-container
-      ></button
-    >
+    <div class="cust__head-tools">
+      <div class="cust__views" role="group" aria-label="View" i18n-aria-label>
+        <button
+          type="button"
+          class="cust__view"
+          [class.cust__view--on]="view() === 'month'"
+          [attr.aria-pressed]="view() === 'month'"
+          (click)="setView('month')"
+          ><app-icon name="calendar" /><ng-container i18n
+            >Month</ng-container
+          ></button
+        >
+        <button
+          type="button"
+          class="cust__view"
+          [class.cust__view--on]="view() === 'list'"
+          [attr.aria-pressed]="view() === 'list'"
+          (click)="setView('list')"
+          ><app-icon name="grid" /><ng-container i18n
+            >List</ng-container
+          ></button
+        >
+      </div>
+      <button
+        appButton
+        variant="outline"
+        size="sm"
+        type="button"
+        [disabled]="exporting() || !list()?.total"
+        (click)="exportExcel()"
+        ><app-icon name="download" />&ngsp;<ng-container i18n
+          >Excel</ng-container
+        ></button
+      >
+    </div>
   </header>
 
   @if (error(); as message) {
@@ -66,18 +90,49 @@
         [value]="search()"
         (input)="typedSearch($any($event.target).value)" />
     </mat-form-field>
-    <mat-form-field class="cust__sort" subscriptSizing="dynamic">
-      <mat-label i18n>Order</mat-label>
-      <mat-select
-        placeholder="Choose…"
-        i18n-placeholder="@@selectPlaceholderChoose"
-        [value]="sort()"
-        (valueChange)="setSort($event)">
-        @for (s of sorts; track s.value) {
-          <mat-option [value]="s.value">{{ s.label }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
+    @if (view() === 'month') {
+      <div class="cust__month">
+        <button
+          type="button"
+          class="cust__nav"
+          i18n-aria-label
+          aria-label="Previous month"
+          (click)="shiftMonth(-1)"
+          ><app-icon name="arrow-left"
+        /></button>
+        <span class="cust__month-name">{{
+          monthShown() + '-01' | date: 'MMMM y'
+        }}</span>
+        <button
+          type="button"
+          class="cust__nav"
+          i18n-aria-label
+          aria-label="Next month"
+          (click)="shiftMonth(1)"
+          ><app-icon name="arrow-right"
+        /></button>
+        <button
+          type="button"
+          class="cust__chip"
+          [disabled]="monthShown() === today.slice(0, 7)"
+          (click)="thisMonth()"
+          ><ng-container i18n>This month</ng-container></button
+        >
+      </div>
+    } @else {
+      <mat-form-field class="cust__sort" subscriptSizing="dynamic">
+        <mat-label i18n>Order</mat-label>
+        <mat-select
+          placeholder="Choose…"
+          i18n-placeholder="@@selectPlaceholderChoose"
+          [value]="sort()"
+          (valueChange)="setSort($event)">
+          @for (s of sorts; track s.value) {
+            <mat-option [value]="s.value">{{ s.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
     <div class="cust__chips" role="group" aria-label="Show" i18n-aria-label>
       @for (f of filters; track f.value) {
         <button
@@ -92,106 +147,177 @@
     </div>
   </div>
 
-  <div class="cust__table-wrap" [class.cust__table-wrap--loading]="loading()">
-    <table class="cust__table">
-      <thead>
-        <tr>
-          <th><ng-container i18n>Customer</ng-container></th>
-          <th><ng-container i18n>Contact</ng-container></th>
-          <th><ng-container i18n>Partner</ng-container></th>
-          <th class="cust__num"><ng-container i18n>Rides</ng-container></th>
-          <th class="cust__num"><ng-container i18n>Spent</ng-container></th>
-          <th><ng-container i18n>Last ride</ng-container></th>
-          <th><ng-container i18n>Next ride</ng-container></th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (c of list()?.items ?? []; track c.id) {
-          <tr
-            class="cust__row"
-            [class.cust__row--open]="openId() === c.id"
-            tabindex="0"
-            (click)="open(c.id)"
-            (keydown.enter)="open(c.id)">
-            <td>
-              <div class="cust__who">
-                <span class="cust__avatar">{{ initials(c.name) }}</span>
-                <span class="cust__name">
-                  {{ c.name }}
-                  <span class="cust__flags">
-                    <span class="cust__lang">{{ c.language }}</span>
-                    @if (c.hasNotes) {
-                      <app-icon
-                        name="chat"
-                        class="cust__flag"
-                        i18n-title
-                        title="Has notes for the driver" />
+  @if (view() === 'month') {
+    <div class="cmonth" [class.cmonth--loading]="monthLoading()">
+      <div class="cmonth__head" aria-hidden="true">
+        @for (d of monthWeeks()[0]; track d.date) {
+          <span>{{ d.date | date: 'EEEE' }}</span>
+        }
+      </div>
+      @for (week of monthWeeks(); track week[0].date) {
+        <div class="cmonth__week">
+          @for (d of week; track d.date) {
+            <div
+              class="cmonth__day"
+              [class.cmonth__day--out]="!d.inMonth"
+              [class.cmonth__day--today]="d.date === today">
+              <div class="cmonth__day-head">
+                <span class="cmonth__num">{{ d.date | date: 'd' }}</span>
+                @if (d.customers.length) {
+                  <span class="cmonth__count">{{ d.customers.length }}</span>
+                }
+                @if (d.newOnes) {
+                  <span class="cmonth__new" i18n-title title="New customers"
+                    >★ {{ d.newOnes }}</span
+                  >
+                }
+                @if (d.spent) {
+                  <span class="cmonth__spent">{{
+                    d.spent | number: '1.0-0'
+                  }}</span>
+                }
+              </div>
+              @for (c of d.customers; track c.clientId) {
+                <button
+                  type="button"
+                  class="cmonth__cust"
+                  [class.cmonth__cust--new]="c.firstRide"
+                  [class.cmonth__cust--partner]="!!c.partnerName"
+                  [class.cmonth__cust--cancelled]="c.cancelled === c.rides"
+                  [class.cmonth__cust--open]="openId() === c.clientId"
+                  [attr.title]="dayTitle(c)"
+                  (click)="open(c.clientId)">
+                  <span class="cmonth__line">
+                    <strong>{{ c.firstPickup | date: 'HH:mm' }}</strong>
+                    <span class="cmonth__truncate">{{ c.name }}</span>
+                  </span>
+                  <span class="cmonth__line cmonth__sub">
+                    @if (c.firstRide) {
+                      <span class="cmonth__badge" i18n>new</span>
                     }
-                    @if (c.marketingConsent) {
-                      <app-icon
-                        name="mail"
-                        class="cust__flag"
-                        i18n-title
-                        title="Accepts offers" />
+                    <span class="cmonth__truncate">{{
+                      c.partnerName ?? websiteLabel
+                    }}</span>
+                    @if (c.rides > 1) {
+                      <span>× {{ c.rides }}</span>
                     }
                   </span>
-                </span>
-              </div>
-            </td>
-            <td class="cust__contact">
-              <a [href]="'tel:' + c.phone" (click)="$event.stopPropagation()">{{
-                c.phone
-              }}</a>
-              @if (c.email) {
-                <a
-                  [href]="'mailto:' + c.email"
-                  (click)="$event.stopPropagation()"
-                  >{{ c.email }}</a
-                >
+                </button>
               }
-            </td>
-            <td class="cust__muted">{{ c.partnerName ?? '—' }}</td>
-            <td class="cust__num">
-              {{ c.rides }}
-              @if (c.cancelled) {
-                <small class="cust__cancelled"
-                  ><ng-container i18n
-                    >{{ c.cancelled }} cancelled</ng-container
-                  ></small
-                >
-              }
-            </td>
-            <td class="cust__num">
-              {{ c.spent | number: '1.0-0' }}
-              <small>{{ list()?.currency }}</small>
-            </td>
-            <td class="cust__nowrap">
-              {{ c.lastRide ? (c.lastRide | date: 'd MMM y') : '—' }}
-            </td>
-            <td class="cust__nowrap">
-              @if (c.nextRide) {
-                <span class="cust__next">{{
-                  c.nextRide | date: 'd MMM y'
-                }}</span>
-              } @else {
-                <span class="cust__muted">—</span>
-              }
-            </td>
+            </div>
+          }
+        </div>
+      }
+    </div>
+    <p class="cust__hint" i18n
+      >Each day lists the customers riding that day. Gold: their first ride with
+      us; blue: booked through a partner. Click a customer to open their
+      card.</p
+    >
+  } @else {
+    <div class="cust__table-wrap" [class.cust__table-wrap--loading]="loading()">
+      <table class="cust__table">
+        <thead>
+          <tr>
+            <th><ng-container i18n>Customer</ng-container></th>
+            <th><ng-container i18n>Contact</ng-container></th>
+            <th><ng-container i18n>Partner</ng-container></th>
+            <th class="cust__num"><ng-container i18n>Rides</ng-container></th>
+            <th class="cust__num"><ng-container i18n>Spent</ng-container></th>
+            <th><ng-container i18n>Last ride</ng-container></th>
+            <th><ng-container i18n>Next ride</ng-container></th>
           </tr>
-        } @empty {
-          @if (list()) {
-            <tr>
-              <td colspan="7" class="cust__empty">
-                <ng-container i18n>No customer matches.</ng-container>
+        </thead>
+        <tbody>
+          @for (c of list()?.items ?? []; track c.id) {
+            <tr
+              class="cust__row"
+              [class.cust__row--open]="openId() === c.id"
+              tabindex="0"
+              (click)="open(c.id)"
+              (keydown.enter)="open(c.id)">
+              <td>
+                <div class="cust__who">
+                  <span class="cust__avatar">{{ initials(c.name) }}</span>
+                  <span class="cust__name">
+                    {{ c.name }}
+                    <span class="cust__flags">
+                      <span class="cust__lang">{{ c.language }}</span>
+                      @if (c.hasNotes) {
+                        <app-icon
+                          name="chat"
+                          class="cust__flag"
+                          i18n-title
+                          title="Has notes for the driver" />
+                      }
+                      @if (c.marketingConsent) {
+                        <app-icon
+                          name="mail"
+                          class="cust__flag"
+                          i18n-title
+                          title="Accepts offers" />
+                      }
+                    </span>
+                  </span>
+                </div>
+              </td>
+              <td class="cust__contact">
+                <a
+                  [href]="'tel:' + c.phone"
+                  (click)="$event.stopPropagation()"
+                  >{{ c.phone }}</a
+                >
+                @if (c.email) {
+                  <a
+                    [href]="'mailto:' + c.email"
+                    (click)="$event.stopPropagation()"
+                    >{{ c.email }}</a
+                  >
+                }
+              </td>
+              <td class="cust__muted">{{ c.partnerName ?? '—' }}</td>
+              <td class="cust__num">
+                {{ c.rides }}
+                @if (c.cancelled) {
+                  <small class="cust__cancelled"
+                    ><ng-container i18n
+                      >{{ c.cancelled }} cancelled</ng-container
+                    ></small
+                  >
+                }
+              </td>
+              <td class="cust__num">
+                {{ c.spent | number: '1.0-0' }}
+                <small>{{ list()?.currency }}</small>
+              </td>
+              <td class="cust__nowrap">
+                {{ c.lastRide ? (c.lastRide | date: 'd MMM y') : '—' }}
+              </td>
+              <td class="cust__nowrap">
+                @if (c.nextRide) {
+                  <span class="cust__next">{{
+                    c.nextRide | date: 'd MMM y'
+                  }}</span>
+                } @else {
+                  <span class="cust__muted">—</span>
+                }
               </td>
             </tr>
+          } @empty {
+            @if (list()) {
+              <tr>
+                <td colspan="7" class="cust__empty">
+                  <ng-container i18n>No customer matches.</ng-container>
+                </td>
+              </tr>
+            }
           }
-        }
-      </tbody>
-    </table>
-  </div>
+        </tbody>
+      </table>
+    </div>
+  }
 
-  @if (pages() > 1) {
+  @if (view() === 'list' && pages() > 1) {
     <nav class="cust__pager" aria-label="Pages" i18n-aria-label>
       <button
         type="button"

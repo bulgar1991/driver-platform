@@ -88,3 +88,26 @@ export interface CustomerRequest {
   marketingConsent: boolean
   notesForDriver: string | null
 }
+
+/** A customer on a day of the month (Customers → Month). */
+export interface CustomerDay {
+  /** yyyy-MM-dd, office time. */
+  date: string
+  clientId: string
+  name: string
+  partnerName: string | null
+  rides: number
+  cancelled: number
+  spent: number
+  /** Office time of their first pickup that day. */
+  firstPickup: string
+  /** Their very first ride with us is on that day. */
+  firstRide: boolean
+}
+
+export interface CustomerMonth {
+  year: number
+  month: number
+  days: CustomerDay[]
+  currency: string
+}

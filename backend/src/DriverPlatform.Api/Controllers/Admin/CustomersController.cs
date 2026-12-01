@@ -20,6 +20,11 @@ public sealed class CustomersController(ICustomerService customers) : Controller
     public async Task<ActionResult<IReadOnlyList<CustomerListItem>>> Export([FromQuery] CustomerQuery query, CancellationToken cancellationToken) =>
         Ok(await customers.ExportAsync(query, cancellationToken));
 
+    /// <summary>Who rides on each day of a month, for the month calendar.</summary>
+    [HttpGet("month")]
+    public async Task<ActionResult<CustomerMonth>> Month([FromQuery] CustomerMonthQuery query, CancellationToken cancellationToken) =>
+        Ok(await customers.MonthAsync(query, cancellationToken));
+
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<CustomerDetail>> Get(Guid id, CancellationToken cancellationToken) =>
         Ok(await customers.GetAsync(id, cancellationToken));
