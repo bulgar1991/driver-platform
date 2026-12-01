@@ -171,7 +171,7 @@ export class MessagesComponent implements OnInit {
   protected readonly bookingId = signal<string | null>(null)
 
   /** Month: a classic calendar of the month; List: the log with dates and pages. */
-  protected readonly view = signal<'month' | 'list'>('month')
+  protected readonly view = signal<'month' | 'list'>('list')
   protected readonly monthShown = signal(todayInOffice().slice(0, 7))
   private readonly monthRange = computed(() => {
     const month = this.monthShown()
@@ -233,14 +233,14 @@ export class MessagesComponent implements OnInit {
 
   ngOnInit(): void {
     const p = this.route.snapshot.queryParamMap
-    if (p.get('view') === 'list' || p.get('from')) {
-      this.view.set('list')
+    if (p.get('view') === 'month' && !p.get('from')) {
+      this.view.set('month')
     }
     const month = p.get('month')
     if (month && /^\d{4}-\d{2}$/.test(month)) {
       this.monthShown.set(month)
     }
-    const fallback = this.presets[1].range()
+    const fallback = this.presets[2].range()
     this.from.set(p.get('from') ?? fallback.from)
     this.to.set(p.get('to') ?? fallback.to)
     this.search.set(p.get('search') ?? '')
@@ -489,7 +489,7 @@ export class MessagesComponent implements OnInit {
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: {
-        view: this.view() === 'month' ? null : 'list',
+        view: this.view() === 'month' ? 'month' : null,
         month: this.view() === 'month' ? this.monthShown() : null,
         from: this.view() === 'month' ? null : q.from,
         to: this.view() === 'month' ? null : q.to,
