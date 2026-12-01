@@ -16,3 +16,8 @@
 .p-drawer.p-drawer.booking-drawer {
   width: min(64rem, 100vw) !important;
 }
+
+// Admin → Messages: one message in full.
+.p-drawer.p-drawer.message-drawer {
+  width: min(36rem, 100vw) !important;
+}

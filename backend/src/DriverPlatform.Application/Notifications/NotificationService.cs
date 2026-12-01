@@ -77,11 +77,8 @@ public sealed class NotificationService(
 
     public async Task<ShiftWhatsAppMessage?> WhatsAppTextAsync(NotificationLog log, CancellationToken cancellationToken)
     {
+        // Empty for an email: the text is still written out (the Messages detail shows it).
         var phone = new string(log.Recipient.Where(char.IsDigit).ToArray());
-        if (phone.Length == 0)
-        {
-            return null;
-        }
         switch (log.Kind)
         {
             case NotificationKind.DriverShift or NotificationKind.DriverShiftChanged when log.AssignmentId is { } shiftId:

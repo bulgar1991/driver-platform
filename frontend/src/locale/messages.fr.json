@@ -1623,6 +1623,15 @@
     "3807915075585418676": "non payée",
     "1302301954131600036": "Cliquez sur une course dans le calendrier pour saisir sa rémunération dans la liste ci-dessous.",
     "7906458871395232033": "Liste",
-    "5822072594056144878": "Cliquez sur une réservation pour l'ouvrir, sur un numéro de jour pour lister ce jour. Cochez les réservations à attribuer, puis Planifier un service."
+    "5822072594056144878": "Cliquez sur une réservation pour l'ouvrir, sur un numéro de jour pour lister ce jour. Cochez les réservations à attribuer, puis Planifier un service.",
+    "2507316623425475118": "Cliquez sur un message pour voir tous ses détails, ou sur un numéro de jour pour lister ce jour.",
+    "2772278194870820348": "Pourquoi il n'a pas été envoyé",
+    "9127604588498960753": "Objet",
+    "6798907133560211703": "ID du fournisseur",
+    "7211929795763270183": "Rédigé avec les données actuelles de la réservation et du service : si elles ont changé après l'envoi, le message envoyé pouvait être légèrement différent.",
+    "8089829150730153944": "Le texte complet de ce message n'est pas conservé ; l'objet ci-dessus indique de quoi il s'agissait.",
+    "6086194260175067803": "Copier le texte",
+    "1706096360351562521": "Autres messages sur cette réservation ou ce service",
+    "321379621919255045": "Texte copié."
   }
 }

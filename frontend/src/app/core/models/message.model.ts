@@ -59,3 +59,12 @@ export interface MessageList {
   pageSize: number
   counts: MessageCounts
 }
+
+/** One message in full: what is known, its text when it can be written out again, and the others about the same booking or shift. */
+export interface MessageDetail {
+  item: MessageItem
+  providerMessageId: string | null
+  /** Written out from today's data; null when it cannot be rebuilt. */
+  text: string | null
+  related: MessageItem[]
+}

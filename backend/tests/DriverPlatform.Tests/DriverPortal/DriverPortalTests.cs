@@ -323,6 +323,16 @@ public sealed class DriverPortalTests
         Assert.Equal("393400000001", text.Phone);
         Assert.Contains("completata con successo", text.Text);
         Assert.Contains(s.DriverToken, text.Text);
+
+        // The detail: the message with its text (also for the email) and the others about the same ride.
+        var email = log.Items.First(m => m.Channel == NotificationChannel.Email);
+        var detail = (await s.Staff.GetFromJsonAsync<MessageDetail>($"/api/admin/messages/{email.Id}", TestData.Json))!;
+        Assert.Equal(email.Id, detail.Item.Id);
+        Assert.Contains("completata con successo", detail.Text);
+        Assert.Contains(detail.Related, m => m.Id == wa.Id);
+        Assert.DoesNotContain(detail.Related, m => m.Id == email.Id);
+        var missing = await s.Staff.GetAsync("/api/admin/messages/999999");
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
     }
 
     [Fact]

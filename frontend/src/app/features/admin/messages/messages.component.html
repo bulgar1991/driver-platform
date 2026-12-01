@@ -8,41 +8,96 @@
         ><ng-container i18n>Sent messages</ng-container></h1
       >
     </div>
+    <div class="msg__views" role="group" aria-label="View" i18n-aria-label>
+      <button
+        type="button"
+        class="msg__view"
+        [class.msg__view--on]="view() === 'month'"
+        [attr.aria-pressed]="view() === 'month'"
+        (click)="setView('month')"
+        ><app-icon name="calendar" /><ng-container i18n
+          >Month</ng-container
+        ></button
+      >
+      <button
+        type="button"
+        class="msg__view"
+        [class.msg__view--on]="view() === 'list'"
+        [attr.aria-pressed]="view() === 'list'"
+        (click)="setView('list')"
+        ><app-icon name="grid" /><ng-container i18n>List</ng-container></button
+      >
+    </div>
   </header>
 
   <div class="msg__toolbar">
-    <div class="msg__row">
-      <div class="msg__chips" role="group" i18n-aria-label aria-label="Period">
-        @for (p of presets; track p.key) {
-          <button
-            type="button"
-            class="msg__chip"
-            [class.msg__chip--on]="activePreset() === p.key"
-            [attr.aria-pressed]="activePreset() === p.key"
-            (click)="usePreset(p)">
-            {{ p.label }}
-          </button>
-        }
+    @if (view() === 'month') {
+      <div class="msg__month">
+        <button
+          type="button"
+          class="msg__nav"
+          i18n-aria-label
+          aria-label="Previous month"
+          (click)="shiftMonth(-1)"
+          ><app-icon name="arrow-left"
+        /></button>
+        <span class="msg__month-name">{{
+          monthShown() + '-01' | date: 'MMMM y'
+        }}</span>
+        <button
+          type="button"
+          class="msg__nav"
+          i18n-aria-label
+          aria-label="Next month"
+          (click)="shiftMonth(1)"
+          ><app-icon name="arrow-right"
+        /></button>
+        <button
+          type="button"
+          class="msg__chip"
+          [disabled]="monthShown() === today.slice(0, 7)"
+          (click)="thisMonth()"
+          ><ng-container i18n>This month</ng-container></button
+        >
       </div>
-      <div class="msg__dates">
-        <mat-form-field subscriptSizing="dynamic">
-          <mat-label i18n>From</mat-label>
-          <input
-            matInput
-            type="date"
-            [value]="from()"
-            (change)="setFrom($any($event.target).value)" />
-        </mat-form-field>
-        <mat-form-field subscriptSizing="dynamic">
-          <mat-label i18n>To</mat-label>
-          <input
-            matInput
-            type="date"
-            [value]="to()"
-            (change)="setTo($any($event.target).value)" />
-        </mat-form-field>
+    } @else {
+      <div class="msg__row">
+        <div
+          class="msg__chips"
+          role="group"
+          i18n-aria-label
+          aria-label="Period">
+          @for (p of presets; track p.key) {
+            <button
+              type="button"
+              class="msg__chip"
+              [class.msg__chip--on]="activePreset() === p.key"
+              [attr.aria-pressed]="activePreset() === p.key"
+              (click)="usePreset(p)">
+              {{ p.label }}
+            </button>
+          }
+        </div>
+        <div class="msg__dates">
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label i18n>From</mat-label>
+            <input
+              matInput
+              type="date"
+              [value]="from()"
+              (change)="setFrom($any($event.target).value)" />
+          </mat-form-field>
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label i18n>To</mat-label>
+            <input
+              matInput
+              type="date"
+              [value]="to()"
+              (change)="setTo($any($event.target).value)" />
+          </mat-form-field>
+        </div>
       </div>
-    </div>
+    }
 
     <div class="msg__filters">
       <mat-form-field subscriptSizing="dynamic" class="msg__search">
@@ -154,119 +209,187 @@
     <p class="msg__error" role="alert">{{ e }}</p>
   }
 
-  <div class="msg__list" [class.msg__list--loading]="loading()">
-    @for (m of list()?.items ?? []; track m.id) {
-      <article
-        class="msg__item"
-        [class]="'msg__item msg__item--' + m.status.toLowerCase()">
-        <div class="msg__when">
-          <strong>{{ m.sentLocal | date: 'HH:mm' }}</strong>
-          <small>{{ m.sentLocal | date: 'd MMM' }}</small>
+  @if (view() === 'month') {
+    <div class="mmonth" [class.mmonth--loading]="loading()">
+      <div class="mmonth__head" aria-hidden="true">
+        @for (d of monthWeeks()[0]; track d.date) {
+          <span>{{ d.date | date: 'EEEE' }}</span>
+        }
+      </div>
+      @for (week of monthWeeks(); track week[0].date) {
+        <div class="mmonth__week">
+          @for (d of week; track d.date) {
+            <div
+              class="mmonth__day"
+              [class.mmonth__day--out]="!d.inMonth"
+              [class.mmonth__day--today]="d.date === today">
+              <div class="mmonth__day-head">
+                <button
+                  type="button"
+                  class="mmonth__num"
+                  i18n-title
+                  title="Open this day"
+                  (click)="openDay(d.date)"
+                  >{{ d.date | date: 'd' }}</button
+                >
+                @if (d.messages.length) {
+                  <span class="mmonth__count">{{ d.messages.length }}</span>
+                }
+                @if (d.failed) {
+                  <span class="mmonth__failed" i18n-title title="Failed"
+                    >⚠ {{ d.failed }}</span
+                  >
+                }
+              </div>
+              @for (m of d.messages; track m.id) {
+                <button
+                  type="button"
+                  class="mmonth__msg mmonth__msg--{{ m.status | lowercase }}"
+                  [class.mmonth__msg--open]="openId() === m.id"
+                  [attr.title]="messageTitle(m)"
+                  (click)="openMessage(m)">
+                  <span class="mmonth__line">
+                    <app-icon
+                      [name]="m.channel === 'Email' ? 'mail' : 'chat'" />
+                    <strong>{{ m.sentLocal | date: 'HH:mm' }}</strong>
+                    <span class="mmonth__truncate">{{
+                      kindLabel[m.kind]
+                    }}</span>
+                  </span>
+                  <span class="mmonth__line mmonth__sub">
+                    <span class="mmonth__truncate">{{
+                      (isDriverMessage(m) ? m.driverName : m.clientName) ??
+                        m.recipient
+                    }}</span>
+                  </span>
+                </button>
+              }
+            </div>
+          }
         </div>
+      }
+    </div>
+    <p class="msg__hint" i18n
+      >Click a message to see all its details, or a day number to list that
+      day.</p
+    >
+  } @else {
+    <div class="msg__list" [class.msg__list--loading]="loading()">
+      @for (m of list()?.items ?? []; track m.id) {
+        <article
+          class="msg__item"
+          [class]="'msg__item msg__item--' + m.status.toLowerCase()"
+          [class.msg__item--open]="openId() === m.id"
+          (click)="openMessage(m)">
+          <div class="msg__when">
+            <strong>{{ m.sentLocal | date: 'HH:mm' }}</strong>
+            <small>{{ m.sentLocal | date: 'd MMM' }}</small>
+          </div>
 
-        <span
-          class="msg__channel"
-          [class.msg__channel--wa]="m.channel === 'WhatsApp'"
-          [attr.title]="m.channel === 'Email' ? 'Email' : m.channel">
-          <app-icon
-            [name]="m.channel === 'Email' ? 'mail' : 'chat'"
-            class="h-4 w-4" />
-        </span>
+          <span
+            class="msg__channel"
+            [class.msg__channel--wa]="m.channel === 'WhatsApp'"
+            [attr.title]="m.channel === 'Email' ? 'Email' : m.channel">
+            <app-icon
+              [name]="m.channel === 'Email' ? 'mail' : 'chat'"
+              class="h-4 w-4" />
+          </span>
 
-        <div class="msg__main">
-          <p class="msg__title">
-            <span
-              class="msg__kind"
-              [class.msg__kind--driver]="isDriverMessage(m)"
-              >{{ kindLabel[m.kind] }}</span
-            >
-            @if (m.subject) {
-              <span class="msg__subject">{{ m.subject }}</span>
-            }
-          </p>
-          <p class="msg__to">
-            @if (isDriverMessage(m)) {
-              @if (m.driverId) {
-                <a
-                  routerLink="/admin/drivers"
-                  [queryParams]="{ edit: m.driverId }"
-                  >{{ m.driverName }}</a
-                >
-              }
-              @if (m.shiftDate) {
-                <span class="msg__muted"
-                  >·
-                  <ng-container i18n
-                    >shift of {{ m.shiftDate | date: 'd MMM' }}</ng-container
-                  ></span
-                >
-              }
-            } @else if (m.clientName) {
-              <a
-                routerLink="/admin/customers"
-                [queryParams]="{ open: m.clientId }"
-                >{{ m.clientName }}</a
+          <div class="msg__main">
+            <p class="msg__title">
+              <span
+                class="msg__kind"
+                [class.msg__kind--driver]="isDriverMessage(m)"
+                >{{ kindLabel[m.kind] }}</span
               >
+              @if (m.subject) {
+                <span class="msg__subject">{{ m.subject }}</span>
+              }
+            </p>
+            <p class="msg__to" (click)="$event.stopPropagation()">
+              @if (isDriverMessage(m)) {
+                @if (m.driverId) {
+                  <a
+                    routerLink="/admin/drivers"
+                    [queryParams]="{ edit: m.driverId }"
+                    >{{ m.driverName }}</a
+                  >
+                }
+                @if (m.shiftDate) {
+                  <span class="msg__muted"
+                    >·
+                    <ng-container i18n
+                      >shift of {{ m.shiftDate | date: 'd MMM' }}</ng-container
+                    ></span
+                  >
+                }
+              } @else if (m.clientName) {
+                <a
+                  routerLink="/admin/customers"
+                  [queryParams]="{ open: m.clientId }"
+                  >{{ m.clientName }}</a
+                >
+              }
+              <span class="msg__address">{{ m.recipient || '—' }}</span>
+              @if (m.bookingReference) {
+                <button
+                  type="button"
+                  class="msg__ref"
+                  (click)="bookingId.set(m.bookingId)"
+                  >{{ m.bookingReference }}</button
+                >
+              }
+            </p>
+            @if (m.error) {
+              <p class="msg__why">{{ m.error }}</p>
             }
-            <span class="msg__address">{{ m.recipient || '—' }}</span>
-            @if (m.bookingReference) {
+          </div>
+
+          <div class="msg__end" (click)="$event.stopPropagation()">
+            <span
+              class="msg__status"
+              [class]="'msg__status msg__status--' + m.status.toLowerCase()">
+              {{ statusLabel[m.status] }}
+            </span>
+            @if (m.canOpenWhatsApp && m.status !== 'Sent') {
               <button
                 type="button"
-                class="msg__ref"
-                (click)="bookingId.set(m.bookingId)"
-                >{{ m.bookingReference }}</button
-              >
+                class="msg__resend msg__resend--strong msg__resend--wa"
+                (click)="openWhatsApp(m)"
+                i18n-title
+                title="Open WhatsApp with this message written out, then press Send">
+                <app-icon name="chat" class="h-3.5 w-3.5" />
+                <span class="msg__resend-text" i18n>Send on WhatsApp</span>
+              </button>
             }
-          </p>
-          @if (m.error) {
-            <p class="msg__why">{{ m.error }}</p>
-          }
-        </div>
-
-        <div class="msg__end">
-          <span
-            class="msg__status"
-            [class]="'msg__status msg__status--' + m.status.toLowerCase()">
-            {{ statusLabel[m.status] }}
-          </span>
-          @if (m.canOpenWhatsApp && m.status !== 'Sent') {
-            <button
-              type="button"
-              class="msg__resend msg__resend--strong msg__resend--wa"
-              (click)="openWhatsApp(m)"
-              i18n-title
-              title="Open WhatsApp with this message written out, then press Send">
-              <app-icon name="chat" class="h-3.5 w-3.5" />
-              <span class="msg__resend-text" i18n>Send on WhatsApp</span>
-            </button>
-          }
-          @if (m.canResend) {
-            <button
-              type="button"
-              class="msg__resend"
-              [class.msg__resend--strong]="
-                m.status !== 'Sent' && !m.canOpenWhatsApp
-              "
-              [disabled]="resending().has(m.id)"
-              (click)="resend(m)"
-              i18n-title
-              title="Send again">
-              <app-icon name="refresh" class="h-3.5 w-3.5" />
-              @if (m.status !== 'Sent' && !m.canOpenWhatsApp) {
-                <span class="msg__resend-text" i18n>Send again</span>
-              }
-            </button>
-          }
-        </div>
-      </article>
-    } @empty {
-      @if (!loading()) {
-        <p class="msg__empty" i18n>No messages match these filters.</p>
+            @if (m.canResend) {
+              <button
+                type="button"
+                class="msg__resend"
+                [class.msg__resend--strong]="
+                  m.status !== 'Sent' && !m.canOpenWhatsApp
+                "
+                [disabled]="resending().has(m.id)"
+                (click)="resend(m)"
+                i18n-title
+                title="Send again">
+                <app-icon name="refresh" class="h-3.5 w-3.5" />
+                @if (m.status !== 'Sent' && !m.canOpenWhatsApp) {
+                  <span class="msg__resend-text" i18n>Send again</span>
+                }
+              </button>
+            }
+          </div>
+        </article>
+      } @empty {
+        @if (!loading()) {
+          <p class="msg__empty" i18n>No messages match these filters.</p>
+        }
       }
-    }
-  </div>
+    </div>
+  }
 
-  @if (pages() > 1) {
+  @if (view() === 'list' && pages() > 1) {
     <nav class="msg__pager" i18n-aria-label aria-label="Pages">
       <button
         type="button"
@@ -300,5 +423,184 @@
   (visibleChange)="$event || bookingId.set(null)">
   @if (bookingId(); as id) {
     <app-booking-detail [bookingId]="id" />
+  }
+</p-drawer>
+
+<p-drawer
+  position="right"
+  styleClass="message-drawer"
+  [visible]="openId() !== null"
+  (visibleChange)="$event || closeMessage()"
+  i18n-header
+  header="Message">
+  @if (detailError(); as e) {
+    <p class="msg__error" role="alert">{{ e }}</p>
+  }
+  @if (detail(); as d) {
+    @let m = d.item;
+    <div class="mdetail">
+      <header class="mdetail__head">
+        <span
+          class="msg__channel"
+          [class.msg__channel--wa]="m.channel === 'WhatsApp'">
+          <app-icon
+            [name]="m.channel === 'Email' ? 'mail' : 'chat'"
+            class="h-4 w-4" />
+        </span>
+        <div class="mdetail__titles">
+          <h2 class="mdetail__title">{{ kindLabel[m.kind] }}</h2>
+          <p class="mdetail__when">{{
+            m.sentLocal | date: 'EEEE d MMMM y, HH:mm:ss'
+          }}</p>
+        </div>
+        <span [class]="'msg__status msg__status--' + m.status.toLowerCase()">
+          {{ statusLabel[m.status] }}
+        </span>
+      </header>
+
+      @if (m.error) {
+        <div class="mdetail__why">
+          <strong i18n>Why it was not sent</strong>
+          <p>{{ m.error }}</p>
+        </div>
+      }
+
+      <dl class="mdetail__facts">
+        <dt i18n>Channel</dt>
+        <dd>{{ m.channel === 'Email' ? 'Email' : m.channel }}</dd>
+        <dt i18n>To</dt>
+        <dd class="mdetail__mono">{{ m.recipient || '—' }}</dd>
+        @if (m.driverId) {
+          <dt i18n>Driver</dt>
+          <dd>
+            <a
+              routerLink="/admin/drivers"
+              [queryParams]="{ edit: m.driverId }"
+              >{{ m.driverName }}</a
+            >
+          </dd>
+        }
+        @if (m.clientName) {
+          <dt i18n>Client</dt>
+          <dd>
+            <a
+              routerLink="/admin/customers"
+              [queryParams]="{ open: m.clientId }"
+              >{{ m.clientName }}</a
+            >
+          </dd>
+        }
+        @if (m.bookingId) {
+          <dt i18n>Booking</dt>
+          <dd>
+            <button
+              type="button"
+              class="msg__ref"
+              (click)="openBooking(m.bookingId)"
+              >{{ m.bookingReference }}</button
+            >
+          </dd>
+        }
+        @if (m.shiftDate) {
+          <dt i18n>Shift</dt>
+          <dd>
+            <a
+              routerLink="/admin/shifts"
+              [queryParams]="{ view: 'day', date: m.shiftDate }"
+              >{{ m.shiftDate | date: 'EEEE d MMMM y' }}</a
+            >
+          </dd>
+        }
+        @if (m.subject) {
+          <dt i18n>Subject</dt>
+          <dd>{{ m.subject }}</dd>
+        }
+        @if (d.providerMessageId) {
+          <dt i18n>Provider ID</dt>
+          <dd class="mdetail__mono">{{ d.providerMessageId }}</dd>
+        }
+      </dl>
+
+      <section class="mdetail__section">
+        <h3 class="mdetail__label" i18n>Message</h3>
+        @if (d.text) {
+          <pre class="mdetail__text">{{ d.text }}</pre>
+          <p class="mdetail__note" i18n
+            >Written out from today's booking and shift data: if they changed
+            after sending, the message sent may have been slightly different.</p
+          >
+        } @else {
+          <p class="mdetail__note" i18n
+            >The full text of this message is not kept; the subject above says
+            what it was about.</p
+          >
+        }
+      </section>
+
+      <div class="mdetail__actions">
+        @if (d.text) {
+          <button
+            type="button"
+            class="msg__resend msg__resend--strong"
+            (click)="copyText(d.text)">
+            <app-icon name="quote" class="h-3.5 w-3.5" />
+            <span class="msg__resend-text" i18n>Copy text</span>
+          </button>
+        }
+        @if (m.canOpenWhatsApp && m.status !== 'Sent') {
+          <button
+            type="button"
+            class="msg__resend msg__resend--strong msg__resend--wa"
+            (click)="openWhatsApp(m)">
+            <app-icon name="chat" class="h-3.5 w-3.5" />
+            <span class="msg__resend-text" i18n>Send on WhatsApp</span>
+          </button>
+        }
+        @if (m.canResend) {
+          <button
+            type="button"
+            class="msg__resend msg__resend--strong"
+            [disabled]="resending().has(m.id)"
+            (click)="resend(m)">
+            <app-icon name="refresh" class="h-3.5 w-3.5" />
+            <span class="msg__resend-text" i18n>Send again</span>
+          </button>
+        }
+      </div>
+
+      @if (d.related.length) {
+        <section class="mdetail__section">
+          <h3 class="mdetail__label" i18n
+            >Other messages about this booking or shift</h3
+          >
+          <ul class="mdetail__related">
+            @for (r of d.related; track r.id) {
+              <li>
+                <button
+                  type="button"
+                  class="mdetail__rel"
+                  (click)="openMessage(r)">
+                  <app-icon
+                    [name]="r.channel === 'Email' ? 'mail' : 'chat'"
+                    class="h-3.5 w-3.5" />
+                  <span class="mdetail__rel-when">{{
+                    r.sentLocal | date: 'd MMM HH:mm'
+                  }}</span>
+                  <span class="mdetail__rel-kind">{{ kindLabel[r.kind] }}</span>
+                  <span
+                    [class]="
+                      'msg__status msg__status--' + r.status.toLowerCase()
+                    "
+                    >{{ statusLabel[r.status] }}</span
+                  >
+                </button>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+  } @else if (!detailError()) {
+    <p class="msg__empty" i18n>Loading…</p>
   }
 </p-drawer>

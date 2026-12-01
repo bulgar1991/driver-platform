@@ -16,6 +16,10 @@ public sealed class MessagesController(IMessageLogService messages) : Controller
     public async Task<ActionResult<MessageList>> List([FromQuery] MessageQuery query, CancellationToken cancellationToken) =>
         Ok(await messages.ListAsync(query, cancellationToken));
 
+    [HttpGet("{id:long}")]
+    public async Task<ActionResult<MessageDetail>> Detail(long id, CancellationToken cancellationToken) =>
+        Ok(await messages.DetailAsync(id, cancellationToken));
+
     [HttpPost("{id:long}/resend")]
     public async Task<IActionResult> Resend(long id, CancellationToken cancellationToken)
     {

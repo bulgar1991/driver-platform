@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http'
 import { inject, Injectable } from '@angular/core'
 import { Observable } from 'rxjs'
-import { MessageList, MessageQuery } from '../models'
+import { MessageDetail, MessageList, MessageQuery } from '../models'
 import { API_BASE_URL } from '../tokens/api-base-url.token'
 
 /** Admin → Messages: the WhatsApp and emails sent to drivers and clients. */
@@ -25,6 +25,10 @@ export class AdminMessagesService {
     return this.http.get<{ phone: string; text: string }>(
       `${this.url}/${id}/whatsapp`
     )
+  }
+
+  detail(id: number): Observable<MessageDetail> {
+    return this.http.get<MessageDetail>(`${this.url}/${id}`)
   }
 
   resend(id: number): Observable<void> {

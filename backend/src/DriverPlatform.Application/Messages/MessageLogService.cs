@@ -63,6 +63,14 @@ public sealed record MessageItem(
 
 public sealed record MessageCounts(int Total, int Sent, int Failed, int Skipped, int Email, int WhatsApp, int Sms);
 
+/// <param name="Text">The message written out from today's data (shifts, ride completed, driver details); null when it cannot be rebuilt.</param>
+/// <param name="Related">Other messages about the same booking or shift, newest first.</param>
+public sealed record MessageDetail(
+    MessageItem Item,
+    string? ProviderMessageId,
+    string? Text,
+    IReadOnlyList<MessageItem> Related);
+
 public sealed record MessageList(IReadOnlyList<MessageItem> Items, int Total, int Page, int PageSize, MessageCounts Counts);
 
 public interface IMessageLogService
@@ -72,6 +80,8 @@ public interface IMessageLogService
     Task ResendAsync(long id, CancellationToken cancellationToken);
     /// <summary>A WhatsApp message written out, to send by hand from the office's WhatsApp.</summary>
     Task<ShiftWhatsAppMessage> WhatsAppAsync(long id, CancellationToken cancellationToken);
+    /// <summary>One message with everything known about it, and the others about the same booking or shift.</summary>
+    Task<MessageDetail> DetailAsync(long id, CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -113,7 +123,9 @@ public sealed class MessageLogService(
         var message = CanOpenWhatsApp(log.Channel, log.Kind, log.BookingId, log.AssignmentId)
             ? await notifications.WhatsAppTextAsync(log, cancellationToken)
             : null;
-        return message ?? throw new RequestValidationException("id", Texts.Current.MessageCannotBeResent);
+        return message is { Phone.Length: > 0 }
+            ? message
+            : throw new RequestValidationException("id", Texts.Current.MessageCannotBeResent);
     }
 
     public async Task<MessageList> ListAsync(MessageQuery query, CancellationToken cancellationToken)
@@ -178,10 +190,53 @@ public sealed class MessageLogService(
         }
 
         var total = await logs.CountAsync(cancellationToken);
+        var items = await ItemsAsync(
+            logs.OrderByDescending(n => n.CreatedAt).ThenByDescending(n => n.Id)
+                .Skip((query.Page - 1) * query.PageSize)
+                .Take(query.PageSize),
+            cancellationToken);
+
+        var summary = new MessageCounts(
+            counts.Sum(c => c.Count),
+            counts.Where(c => c.Status == NotificationStatus.Sent).Sum(c => c.Count),
+            counts.Where(c => c.Status == NotificationStatus.Failed).Sum(c => c.Count),
+            counts.Where(c => c.Status == NotificationStatus.Skipped).Sum(c => c.Count),
+            counts.Where(c => c.Channel == NotificationChannel.Email).Sum(c => c.Count),
+            counts.Where(c => c.Channel == NotificationChannel.WhatsApp).Sum(c => c.Count),
+            counts.Where(c => c.Channel == NotificationChannel.Sms).Sum(c => c.Count));
+        return new MessageList(items, total, query.Page, query.PageSize, summary);
+    }
+
+    public async Task<MessageDetail> DetailAsync(long id, CancellationToken cancellationToken)
+    {
+        var log = await db.NotificationLogs.AsNoTracking().FirstOrDefaultAsync(n => n.Id == id, cancellationToken)
+            ?? throw new NotFoundException(Texts.Current.MessageNotFound);
+        var item = (await ItemsAsync(db.NotificationLogs.AsNoTracking().Where(n => n.Id == id), cancellationToken)).Single();
+
+        string? text = null;
+        if (log.Kind is NotificationKind.DriverShift or NotificationKind.DriverShiftChanged
+            or NotificationKind.DriverRideCompleted or NotificationKind.ClientDriverDetails)
+        {
+            text = (await notifications.WhatsAppTextAsync(log, cancellationToken))?.Text;
+        }
+
+        var related = log.BookingId is null && log.AssignmentId is null
+            ? []
+            : await ItemsAsync(
+                db.NotificationLogs.AsNoTracking()
+                    .Where(n => n.Id != id
+                        && ((log.BookingId != null && n.BookingId == log.BookingId)
+                            || (log.AssignmentId != null && n.AssignmentId == log.AssignmentId)))
+                    .OrderByDescending(n => n.CreatedAt).ThenByDescending(n => n.Id)
+                    .Take(50),
+                cancellationToken);
+        return new MessageDetail(item, log.ProviderMessageId, text, related);
+    }
+
+    /// <summary>The rows of the panel, with the booking, client, driver and shift they are about.</summary>
+    private async Task<List<MessageItem>> ItemsAsync(IQueryable<NotificationLog> logs, CancellationToken cancellationToken)
+    {
         var page = await logs
-            .OrderByDescending(n => n.CreatedAt).ThenByDescending(n => n.Id)
-            .Skip((query.Page - 1) * query.PageSize)
-            .Take(query.PageSize)
             .Select(n => new
             {
                 Log = n,
@@ -193,22 +248,12 @@ public sealed class MessageLogService(
             })
             .ToListAsync(cancellationToken);
 
-        var items = page.Select(x => new MessageItem(
+        return page.Select(x => new MessageItem(
             x.Log.Id, OfficeTime.ToLocal(x.Log.CreatedAt), x.Log.Kind, x.Log.Channel, x.Log.Status, x.Log.Recipient,
             x.Log.Subject, x.Log.Error, x.Log.BookingId, x.Booking?.Reference, x.Booking?.Name.Trim(), x.Booking?.ClientId,
             x.Log.DriverId, x.Driver, x.Log.AssignmentId, x.ShiftDate,
             CanResend(x.Log.Kind, x.Log.BookingId, x.Log.AssignmentId),
             CanOpenWhatsApp(x.Log.Channel, x.Log.Kind, x.Log.BookingId, x.Log.AssignmentId))).ToList();
-
-        var summary = new MessageCounts(
-            counts.Sum(c => c.Count),
-            counts.Where(c => c.Status == NotificationStatus.Sent).Sum(c => c.Count),
-            counts.Where(c => c.Status == NotificationStatus.Failed).Sum(c => c.Count),
-            counts.Where(c => c.Status == NotificationStatus.Skipped).Sum(c => c.Count),
-            counts.Where(c => c.Channel == NotificationChannel.Email).Sum(c => c.Count),
-            counts.Where(c => c.Channel == NotificationChannel.WhatsApp).Sum(c => c.Count),
-            counts.Where(c => c.Channel == NotificationChannel.Sms).Sum(c => c.Count));
-        return new MessageList(items, total, query.Page, query.PageSize, summary);
     }
 
     public async Task ResendAsync(long id, CancellationToken cancellationToken)
