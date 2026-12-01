@@ -15,6 +15,7 @@ import { finalize, Observable } from 'rxjs'
 import {
   StatementDetail,
   StatementMonth,
+  StatementRide,
   StatementRow,
   StatementStatus,
 } from '@/core/models'
@@ -94,6 +95,72 @@ export class StatementsComponent implements OnInit {
   protected readonly busy = signal<string | null>(null)
 
   protected readonly monthLabel = computed(() => monthName(this.month()))
+
+  /** Each partner's statement, for the colour of its rides in the month grid. */
+  private readonly rowByPartner = computed(
+    () => new Map((this.data()?.items ?? []).map(r => [r.partnerId, r]))
+  )
+  /** The month as a classic calendar, Monday → Sunday: each day with its partner rides. */
+  protected readonly monthWeeks = computed(() => {
+    const month = this.month()
+    const byDay = new Map<string, StatementRide[]>()
+    for (const r of this.data()?.rides ?? []) {
+      const d = r.pickupLocal.slice(0, 10)
+      byDay.set(d, [...(byDay.get(d) ?? []), r])
+    }
+    const [y, m] = month.split('-').map(Number)
+    const first = `${month}-01`
+    const last = `${month}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}`
+    const addDay = (d: string, n: number) =>
+      new Date(Date.parse(d + 'T00:00:00Z') + n * 86_400_000)
+        .toISOString()
+        .slice(0, 10)
+    const weekday = new Date(first + 'T00:00:00Z').getUTCDay()
+    const weeks: {
+      date: string
+      inMonth: boolean
+      rides: StatementRide[]
+      revenue: number
+    }[][] = []
+    let d = addDay(first, -((weekday + 6) % 7))
+    while (d <= last) {
+      const week = []
+      for (let i = 0; i < 7; i++, d = addDay(d, 1)) {
+        const inMonth = d >= first && d <= last
+        const rides = inMonth ? (byDay.get(d) ?? []) : []
+        week.push({
+          date: d,
+          inMonth,
+          rides,
+          revenue: rides.reduce((t, r) => t + r.price, 0),
+        })
+      }
+      weeks.push(week)
+    }
+    return weeks
+  })
+
+  /** Colour of a ride: its partner's statement status. */
+  protected rideTone(r: StatementRide): Tone {
+    const row = this.rowByPartner().get(r.partnerId)
+    return row ? this.statusTone[row.status] : 'neutral'
+  }
+
+  protected rideTitle(r: StatementRide): string {
+    const row = this.rowByPartner().get(r.partnerId)
+    return [
+      `${r.reference}${r.externalReference ? ' · ' + r.externalReference : ''} · ${this.bookingStatusLabel[r.status]}`,
+      `${r.partnerName}${row ? ' · ' + this.statusLabel[row.status] : ''}`,
+      r.passenger,
+      `${r.from} → ${r.to}`,
+    ].join('\n')
+  }
+
+  /** A ride in the month grid: its partner's statement, with the ride opened. */
+  protected openRide(r: StatementRide): void {
+    this.open(r.partnerId)
+    this.rideId.set(r.bookingId)
+  }
   protected readonly isCurrentMonth = computed(
     () => this.month() >= this.today.slice(0, 7)
   )

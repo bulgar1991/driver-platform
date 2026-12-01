@@ -1015,6 +1015,8 @@
     "6490688569532630280": "Send",
     "3042078561015480987": "Download the PDF",
     "4121087473243608235": "No partner is billed monthly and none had rides this month.",
+    "8593415344718083650": "Partner rides by day",
+    "1110117699259811341": "Rides are coloured like their partner's statement (not issued, issued, sent, overdue, paid). Click a ride to open it in its statement.",
     "1393283465637360417": "Back to the statement",
     "5957357551658749430": "The rides changed after this statement was issued (a new ride, a cancellation or a new price). The list below is the copy that was issued; issue it again to update it.",
     "3662132227841281575": "Commission {$INTERPOLATION}%",

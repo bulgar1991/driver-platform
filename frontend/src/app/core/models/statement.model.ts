@@ -46,6 +46,24 @@ export interface StatementMonth {
   items: StatementRow[]
   totals: StatementTotals
   currency: string
+  /** Every partner ride of the month as it is now, oldest first (the month calendar). */
+  rides: StatementRide[]
+}
+
+export interface StatementRide {
+  partnerId: string
+  partnerName: string
+  bookingId: string
+  reference: string
+  externalReference: string | null
+  /** Local time at the pickup. */
+  pickupLocal: string
+  passenger: string
+  from: string
+  to: string
+  status: BookingStatus
+  price: number
+  commission: number
 }
 
 export interface StatementLine {

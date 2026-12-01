@@ -56,7 +56,15 @@ public sealed record StatementRow(
 public sealed record StatementTotals(int Partners, int NotIssued, decimal ToIssue, decimal Billed, decimal Outstanding, decimal Paid, decimal Commission, int Overdue);
 
 /// <param name="MonthOver">False while the month is running: more rides can still come in.</param>
-public sealed record StatementMonth(int Year, int Month, bool MonthOver, IReadOnlyList<StatementRow> Items, StatementTotals Totals, string Currency);
+/// <param name="Rides">Every partner ride of the month as it is now (for the month calendar), oldest first.</param>
+public sealed record StatementMonth(
+    int Year, int Month, bool MonthOver, IReadOnlyList<StatementRow> Items, StatementTotals Totals, string Currency,
+    IReadOnlyList<StatementRide> Rides);
+
+/// <summary>A partner ride of the month, with the partner it is billed to.</summary>
+public sealed record StatementRide(
+    Guid PartnerId, string PartnerName, Guid BookingId, string Reference, string? ExternalReference, DateTime PickupLocal,
+    string Passenger, string From, string To, BookingStatus Status, decimal Price, decimal Commission);
 
 public sealed record StatementLineDto(
     Guid BookingId, string Reference, string? ExternalReference, DateTime PickupLocal, string Passenger, string From, string To,
@@ -128,9 +136,13 @@ public sealed class PartnerStatementService(
             .ToListAsync(cancellationToken);
 
         var today = Today();
+        var rides = new List<StatementRide>();
         var rows = partners.Select(p =>
         {
             var live = Build(p, bookings.Where(b => b.PartnerId == p.Id));
+            rides.AddRange(live.Lines.Select(l => new StatementRide(
+                p.Id, p.Name, l.BookingId, l.Reference, l.ExternalReference, l.PickupLocal, l.Passenger, l.From, l.To,
+                l.Status, l.Price, l.Commission)));
             return ToRow(p, live, statements.GetValueOrDefault(p.Id), today);
         }).ToList();
 
@@ -146,7 +158,8 @@ public sealed class PartnerStatementService(
             rows.Sum(r => r.Commission),
             rows.Count(r => r.Status == StatementStatus.Overdue));
         var monthOver = OfficeTime.ToLocal(clock.GetUtcNow()) >= new DateTime(year, month, 1).AddMonths(1);
-        return new StatementMonth(year, month, monthOver, rows, totals, PricingDefaults.Currency);
+        return new StatementMonth(year, month, monthOver, rows, totals, PricingDefaults.Currency,
+            rides.OrderBy(r => r.PickupLocal).ToList());
     }
 
     public async Task<StatementDetail> DetailAsync(Guid partnerId, int year, int month, CancellationToken cancellationToken)
