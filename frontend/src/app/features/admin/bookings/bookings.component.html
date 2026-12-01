@@ -7,6 +7,32 @@
       >
     </div>
     <div class="bookings__actions">
+      <div
+        class="bookings__views"
+        role="group"
+        aria-label="View"
+        i18n-aria-label>
+        <button
+          type="button"
+          class="bookings__view"
+          [class.bookings__view--on]="view() === 'month'"
+          [attr.aria-pressed]="view() === 'month'"
+          (click)="setView('month')"
+          ><app-icon name="calendar" /><ng-container i18n
+            >Month</ng-container
+          ></button
+        >
+        <button
+          type="button"
+          class="bookings__view"
+          [class.bookings__view--on]="view() === 'list'"
+          [attr.aria-pressed]="view() === 'list'"
+          (click)="setView('list')"
+          ><app-icon name="grid" /><ng-container i18n
+            >List</ng-container
+          ></button
+        >
+      </div>
       @if (selectedBookings().length) {
         <button
           appButton
@@ -28,71 +54,105 @@
   </header>
 
   <form class="bookings__filters" [formGroup]="filters">
-    <mat-form-field
-      class="bookings__filter"
-      subscriptSizing="dynamic"
-      cdkOverlayOrigin
-      #fromOrigin="cdkOverlayOrigin">
-      <mat-label i18n>From</mat-label>
-      <input
-        matInput
-        readonly
-        class="bookings__date-input"
-        [value]="filters.controls.from.value | date: 'EEE d MMM y'"
-        (click)="openPicker('from')"
-        (keydown.enter)="openPicker('from')"
-        (keydown.space)="openPicker('from'); $event.preventDefault()" />
-      <app-icon matSuffix class="bookings__date-icon" name="calendar" />
-    </mat-form-field>
-    <mat-form-field
-      class="bookings__filter"
-      subscriptSizing="dynamic"
-      cdkOverlayOrigin
-      #toOrigin="cdkOverlayOrigin">
-      <mat-label i18n>To</mat-label>
-      <input
-        matInput
-        readonly
-        class="bookings__date-input"
-        [value]="filters.controls.to.value | date: 'EEE d MMM y'"
-        (click)="openPicker('to')"
-        (keydown.enter)="openPicker('to')"
-        (keydown.space)="openPicker('to'); $event.preventDefault()" />
-      <app-icon matSuffix class="bookings__date-icon" name="calendar" />
-    </mat-form-field>
-    <ng-template
-      cdkConnectedOverlay
-      [cdkConnectedOverlayOrigin]="picker() === 'to' ? toOrigin : fromOrigin"
-      [cdkConnectedOverlayOpen]="picker() !== null"
-      [cdkConnectedOverlayHasBackdrop]="true"
-      cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
-      (backdropClick)="picker.set(null)"
-      (detach)="picker.set(null)"
-      (overlayKeydown)="$event.key === 'Escape' && picker.set(null)">
-      <div
-        class="bookings__picker"
-        role="dialog"
-        i18n-aria-label
-        aria-label="Choose a day">
-        <app-mini-month
-          [anchor]="pickerAnchor()"
-          [from]="filters.controls.from.value"
-          [to]="filters.controls.to.value"
-          [today]="today"
-          [busy]="busyDays()"
-          (monthShown)="loadBusy($event)"
-          (picked)="pickDay($event)" />
-        <p class="bookings__picker-hint">
-          <span class="bookings__picker-dot"></span>
-          <ng-container i18n>Days with rides</ng-container>
-        </p>
-        @if (picker() === 'from') {
-          <p class="bookings__picker-hint" i18n
-            >Pick a day to see all its rides.</p
-          >
-        }
+    @if (view() === 'month') {
+      <div class="bookings__month">
+        <button
+          type="button"
+          class="bookings__nav"
+          i18n-aria-label
+          aria-label="Previous month"
+          (click)="shiftMonth(-1)"
+          ><app-icon name="arrow-left"
+        /></button>
+        <span class="bookings__month-name">{{
+          monthShown() + '-01' | date: 'MMMM y'
+        }}</span>
+        <button
+          type="button"
+          class="bookings__nav"
+          i18n-aria-label
+          aria-label="Next month"
+          (click)="shiftMonth(1)"
+          ><app-icon name="arrow-right"
+        /></button>
+        <button
+          appButton
+          size="sm"
+          variant="ghost"
+          type="button"
+          [disabled]="monthShown() === today.slice(0, 7)"
+          (click)="thisMonth()"
+          ><ng-container i18n>This month</ng-container></button
+        >
       </div>
-    </ng-template>
+    }
+    @if (view() === 'list') {
+      <mat-form-field
+        class="bookings__filter"
+        subscriptSizing="dynamic"
+        cdkOverlayOrigin
+        #fromOrigin="cdkOverlayOrigin">
+        <mat-label i18n>From</mat-label>
+        <input
+          matInput
+          readonly
+          class="bookings__date-input"
+          [value]="filters.controls.from.value | date: 'EEE d MMM y'"
+          (click)="openPicker('from')"
+          (keydown.enter)="openPicker('from')"
+          (keydown.space)="openPicker('from'); $event.preventDefault()" />
+        <app-icon matSuffix class="bookings__date-icon" name="calendar" />
+      </mat-form-field>
+      <mat-form-field
+        class="bookings__filter"
+        subscriptSizing="dynamic"
+        cdkOverlayOrigin
+        #toOrigin="cdkOverlayOrigin">
+        <mat-label i18n>To</mat-label>
+        <input
+          matInput
+          readonly
+          class="bookings__date-input"
+          [value]="filters.controls.to.value | date: 'EEE d MMM y'"
+          (click)="openPicker('to')"
+          (keydown.enter)="openPicker('to')"
+          (keydown.space)="openPicker('to'); $event.preventDefault()" />
+        <app-icon matSuffix class="bookings__date-icon" name="calendar" />
+      </mat-form-field>
+      <ng-template
+        cdkConnectedOverlay
+        [cdkConnectedOverlayOrigin]="picker() === 'to' ? toOrigin : fromOrigin"
+        [cdkConnectedOverlayOpen]="picker() !== null"
+        [cdkConnectedOverlayHasBackdrop]="true"
+        cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+        (backdropClick)="picker.set(null)"
+        (detach)="picker.set(null)"
+        (overlayKeydown)="$event.key === 'Escape' && picker.set(null)">
+        <div
+          class="bookings__picker"
+          role="dialog"
+          i18n-aria-label
+          aria-label="Choose a day">
+          <app-mini-month
+            [anchor]="pickerAnchor()"
+            [from]="filters.controls.from.value"
+            [to]="filters.controls.to.value"
+            [today]="today"
+            [busy]="busyDays()"
+            (monthShown)="loadBusy($event)"
+            (picked)="pickDay($event)" />
+          <p class="bookings__picker-hint">
+            <span class="bookings__picker-dot"></span>
+            <ng-container i18n>Days with rides</ng-container>
+          </p>
+          @if (picker() === 'from') {
+            <p class="bookings__picker-hint" i18n
+              >Pick a day to see all its rides.</p
+            >
+          }
+        </div>
+      </ng-template>
+    }
     <mat-form-field class="bookings__filter" subscriptSizing="dynamic">
       <mat-label i18n>Status</mat-label>
       <mat-select
@@ -128,109 +188,188 @@
     <p class="alert alert--error" role="alert">{{ message }}</p>
   }
 
-  <div class="bookings__table-wrap">
-    <table class="bookings__table">
-      <thead>
-        <tr>
-          <th
-            ><span class="bookings__sr"
-              ><ng-container i18n>Select</ng-container></span
-            ></th
-          >
-          <th><ng-container i18n>Pickup</ng-container></th>
-          <th><ng-container i18n>Booking</ng-container></th>
-          <th><ng-container i18n>Route</ng-container></th>
-          <th><ng-container i18n>Client</ng-container></th>
-          <th><ng-container i18n>Trip</ng-container></th>
-          <th><ng-container i18n>Shift</ng-container></th>
-          <th><ng-container i18n>Price</ng-container></th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (b of bookings(); track b.id) {
-          <tr
-            class="bookings__row"
-            [class.bookings__row--open]="openId() === b.id"
-            (click)="openId.set(b.id)">
-            <td (click)="$event.stopPropagation()">
-              @if (canSelect(b)) {
-                <mat-checkbox
-                  [checked]="selected().has(b.id)"
-                  [attr.aria-label]="tx.select(b.reference)"
-                  (change)="toggle(b)" />
-              }
-            </td>
-            <td class="bookings__nowrap">
-              {{ b.pickupAt | date: 'EEE d MMM' }}
-              <span class="bookings__strong">{{
-                b.pickupAt | date: 'HH:mm'
-              }}</span>
-            </td>
-            <td>
-              <button
-                type="button"
-                class="bookings__ref"
-                (click)="openId.set(b.id); $event.stopPropagation()"
-                >{{ b.reference }}</button
-              >
-              <app-status-badge [status]="b.status" />
-              @if (b.partnerName) {
-                <span class="bookings__muted">{{ b.partnerName }}</span>
-              }
-            </td>
-            <td class="bookings__route">
-              {{ b.pickupLabel }}
-              <span class="bookings__muted">→ {{ b.dropoffLabel }}</span>
-            </td>
-            <td>
-              {{ b.clientName }}
-              <span class="bookings__muted">{{ b.clientPhone }}</span>
-            </td>
-            <td class="bookings__nowrap">
-              {{ text.categories[b.vehicleCategory] }}
-              <span class="bookings__muted">
-                <ng-container i18n
-                  >{{ b.passengers }} pax ·
-                  {{ b.largeLuggage + b.smallLuggage }} bags</ng-container
-                >&ngsp;
-                @if (b.childSeats) {
-                  <ng-container i18n
-                    >· {{ b.childSeats }} child seat</ng-container
+  @if (view() === 'month') {
+    <div class="bmonth" [class.bmonth--loading]="loading()">
+      <div class="bmonth__head" aria-hidden="true">
+        @for (d of monthWeeks()[0]; track d.date) {
+          <span>{{ d.date | date: 'EEEE' }}</span>
+        }
+      </div>
+      @for (week of monthWeeks(); track week[0].date) {
+        <div class="bmonth__week">
+          @for (d of week; track d.date) {
+            <div
+              class="bmonth__day"
+              [class.bmonth__day--out]="!d.inMonth"
+              [class.bmonth__day--today]="d.date === today">
+              <div class="bmonth__day-head">
+                <button
+                  type="button"
+                  class="bmonth__num"
+                  i18n-title
+                  title="Open this day"
+                  (click)="openDay(d.date)"
+                  >{{ d.date | date: 'd' }}</button
+                >
+                @if (d.bookings.length) {
+                  <span class="bmonth__count">{{ d.bookings.length }}</span>
+                }
+                @if (d.toAssign) {
+                  <span class="bmonth__assign" i18n-title title="To assign"
+                    >⚠ {{ d.toAssign }}</span
                   >
                 }
-                @if (b.flightNumber) {
-                  · {{ b.flightNumber }}
-                }
-              </span>
-            </td>
-            <td>
-              @if (b.driverName) {
-                {{ b.driverName }}
-                <span class="bookings__muted">{{ b.vehiclePlate }}</span>
-              } @else {
-                <span class="bookings__muted">—</span>
+              </div>
+              @for (b of d.bookings; track b.id) {
+                <div
+                  class="bmonth__booking bmonth__booking--{{
+                    b.status | lowercase
+                  }}"
+                  [class.bmonth__booking--open]="openId() === b.id">
+                  @if (canSelect(b)) {
+                    <mat-checkbox
+                      class="bmonth__check"
+                      [checked]="selected().has(b.id)"
+                      [attr.aria-label]="tx.select(b.reference)"
+                      (change)="toggle(b)" />
+                  }
+                  <button
+                    type="button"
+                    class="bmonth__open"
+                    [attr.title]="bookingTitle(b)"
+                    (click)="openId.set(b.id)">
+                    <span class="bmonth__line">
+                      <strong>{{ b.pickupAt | date: 'HH:mm' }}</strong>
+                      <span class="bmonth__truncate">{{
+                        b.partnerName ?? b.clientName
+                      }}</span>
+                    </span>
+                    <span class="bmonth__line bmonth__sub">
+                      <span class="bmonth__truncate">{{ b.reference }}</span>
+                      ·
+                      <span class="bmonth__truncate">{{
+                        b.driverName ?? text.bookingStatus[b.status]
+                      }}</span>
+                    </span>
+                  </button>
+                </div>
               }
-            </td>
-            <td class="bookings__nowrap">{{ b.totalPrice | money }}</td>
-          </tr>
-        } @empty {
+            </div>
+          }
+        </div>
+      }
+    </div>
+    <p class="bookings__muted"
+      ><ng-container i18n
+        >Click a booking to open it, a day number to list that day. Tick
+        bookings to assign, then Plan shift.</ng-container
+      ></p
+    >
+  } @else {
+    <div class="bookings__table-wrap">
+      <table class="bookings__table">
+        <thead>
           <tr>
-            <td colspan="8" class="bookings__muted">
-              @if (loading()) {
-                <ng-container i18n>Loading…</ng-container>
-              } @else {
-                <ng-container i18n
-                  >No bookings match these filters.</ng-container
-                >
-              }
-            </td>
+            <th
+              ><span class="bookings__sr"
+                ><ng-container i18n>Select</ng-container></span
+              ></th
+            >
+            <th><ng-container i18n>Pickup</ng-container></th>
+            <th><ng-container i18n>Booking</ng-container></th>
+            <th><ng-container i18n>Route</ng-container></th>
+            <th><ng-container i18n>Client</ng-container></th>
+            <th><ng-container i18n>Trip</ng-container></th>
+            <th><ng-container i18n>Shift</ng-container></th>
+            <th><ng-container i18n>Price</ng-container></th>
           </tr>
-        }
-      </tbody>
-    </table>
-  </div>
+        </thead>
+        <tbody>
+          @for (b of bookings(); track b.id) {
+            <tr
+              class="bookings__row"
+              [class.bookings__row--open]="openId() === b.id"
+              (click)="openId.set(b.id)">
+              <td (click)="$event.stopPropagation()">
+                @if (canSelect(b)) {
+                  <mat-checkbox
+                    [checked]="selected().has(b.id)"
+                    [attr.aria-label]="tx.select(b.reference)"
+                    (change)="toggle(b)" />
+                }
+              </td>
+              <td class="bookings__nowrap">
+                {{ b.pickupAt | date: 'EEE d MMM' }}
+                <span class="bookings__strong">{{
+                  b.pickupAt | date: 'HH:mm'
+                }}</span>
+              </td>
+              <td>
+                <button
+                  type="button"
+                  class="bookings__ref"
+                  (click)="openId.set(b.id); $event.stopPropagation()"
+                  >{{ b.reference }}</button
+                >
+                <app-status-badge [status]="b.status" />
+                @if (b.partnerName) {
+                  <span class="bookings__muted">{{ b.partnerName }}</span>
+                }
+              </td>
+              <td class="bookings__route">
+                {{ b.pickupLabel }}
+                <span class="bookings__muted">→ {{ b.dropoffLabel }}</span>
+              </td>
+              <td>
+                {{ b.clientName }}
+                <span class="bookings__muted">{{ b.clientPhone }}</span>
+              </td>
+              <td class="bookings__nowrap">
+                {{ text.categories[b.vehicleCategory] }}
+                <span class="bookings__muted">
+                  <ng-container i18n
+                    >{{ b.passengers }} pax ·
+                    {{ b.largeLuggage + b.smallLuggage }} bags</ng-container
+                  >&ngsp;
+                  @if (b.childSeats) {
+                    <ng-container i18n
+                      >· {{ b.childSeats }} child seat</ng-container
+                    >
+                  }
+                  @if (b.flightNumber) {
+                    · {{ b.flightNumber }}
+                  }
+                </span>
+              </td>
+              <td>
+                @if (b.driverName) {
+                  {{ b.driverName }}
+                  <span class="bookings__muted">{{ b.vehiclePlate }}</span>
+                } @else {
+                  <span class="bookings__muted">—</span>
+                }
+              </td>
+              <td class="bookings__nowrap">{{ b.totalPrice | money }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="8" class="bookings__muted">
+                @if (loading()) {
+                  <ng-container i18n>Loading…</ng-container>
+                } @else {
+                  <ng-container i18n
+                    >No bookings match these filters.</ng-container
+                  >
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
 
-  @if (pages() > 1) {
+  @if (view() === 'list' && pages() > 1) {
     <nav class="bookings__pager" i18n-aria-label aria-label="Pages">
       <button
         appButton

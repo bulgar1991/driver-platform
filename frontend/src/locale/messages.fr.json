@@ -1621,6 +1621,8 @@
     "4868116944328342159": "Cliquez sur un service pour le modifier, sur une course pour l'attribuer, sur un numéro de jour pour l'ouvrir, ou sur + pour un nouveau service ce jour-là.",
     "2606264355264254161": "Courses terminées sans rémunération chauffeur",
     "3807915075585418676": "non payée",
-    "1302301954131600036": "Cliquez sur une course dans le calendrier pour saisir sa rémunération dans la liste ci-dessous."
+    "1302301954131600036": "Cliquez sur une course dans le calendrier pour saisir sa rémunération dans la liste ci-dessous.",
+    "7906458871395232033": "Liste",
+    "5822072594056144878": "Cliquez sur une réservation pour l'ouvrir, sur un numéro de jour pour lister ce jour. Cochez les réservations à attribuer, puis Planifier un service."
   }
 }

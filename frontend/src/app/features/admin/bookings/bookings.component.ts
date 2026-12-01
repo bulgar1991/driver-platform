@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common'
+import { DatePipe, LowerCasePipe } from '@angular/common'
 import {
   ChangeDetectionStrategy,
   Component,
@@ -22,8 +22,21 @@ import { MatSuffix } from '@angular/material/form-field'
 import { Drawer } from 'primeng/drawer'
 import { MiniMonthComponent } from '@/features/admin/calendar/mini-month/mini-month.component'
 import { addDays } from '@/features/admin/calendar/calendar-layout'
-import { debounceTime, Subscription } from 'rxjs'
-import { BookingListItem, BookingQuery, BookingStatus } from '@/core/models'
+import {
+  debounceTime,
+  forkJoin,
+  map,
+  Observable,
+  of,
+  Subscription,
+  switchMap,
+} from 'rxjs'
+import {
+  BookingListItem,
+  BookingQuery,
+  BookingStatus,
+  PagedResult,
+} from '@/core/models'
 import { AdminDispatchService } from '@/core/services/admin-dispatch.service'
 import { todayInOffice } from '@/core/utils/local-time'
 import { poll } from '@/core/utils/poll'
@@ -37,6 +50,15 @@ import { BookingDetailComponent } from './booking-detail/booking-detail.componen
 import { ADMIN_TEXT } from '@/features/admin/admin-texts'
 
 const PAGE_SIZE = 50
+/** Biggest page the API gives: the month view reads them all. */
+const MONTH_PAGE = 200
+
+interface MonthDay {
+  date: string
+  inMonth: boolean
+  bookings: BookingListItem[]
+  toAssign: number
+}
 
 /** All bookings for the dispatcher, refreshed every 30 s. Bookings to assign can be picked into a new shift. */
 @Component({
@@ -49,6 +71,7 @@ const PAGE_SIZE = 50
     MatOption,
     MatCheckbox,
     DatePipe,
+    LowerCasePipe,
     CdkConnectedOverlay,
     CdkOverlayOrigin,
     MatSuffix,
@@ -110,6 +133,89 @@ export class BookingsComponent {
   })
 
   protected readonly today = todayInOffice()
+  /** Month: a classic calendar of the month; List: the table with From/To and pages. */
+  protected readonly view = signal<'month' | 'list'>('month')
+  protected readonly monthShown = signal(todayInOffice().slice(0, 7))
+  private readonly monthRange = computed(() => {
+    const month = this.monthShown()
+    const [y, m] = month.split('-').map(Number)
+    const last = new Date(Date.UTC(y, m, 0)).getUTCDate()
+    return {
+      from: `${month}-01`,
+      to: `${month}-${String(last).padStart(2, '0')}`,
+    }
+  })
+  protected readonly monthWeeks = computed<MonthDay[][]>(() => {
+    const { from, to } = this.monthRange()
+    const byDay = new Map<string, BookingListItem[]>()
+    for (const b of [...this.bookings()].sort((a, c) =>
+      a.pickupAt.localeCompare(c.pickupAt)
+    )) {
+      const d = b.pickupAt.slice(0, 10)
+      byDay.set(d, [...(byDay.get(d) ?? []), b])
+    }
+    const weekday = new Date(from + 'T00:00:00Z').getUTCDay()
+    const weeks: MonthDay[][] = []
+    let d = addDays(from, -((weekday + 6) % 7))
+    while (d <= to) {
+      const week: MonthDay[] = []
+      for (let i = 0; i < 7; i++, d = addDays(d, 1)) {
+        const inMonth = d >= from && d <= to
+        const bookings = inMonth ? (byDay.get(d) ?? []) : []
+        week.push({
+          date: d,
+          inMonth,
+          bookings,
+          toAssign: bookings.filter(b => this.canSelect(b)).length,
+        })
+      }
+      weeks.push(week)
+    }
+    return weeks
+  })
+
+  protected setView(view: 'month' | 'list'): void {
+    if (view === this.view()) return
+    if (view === 'month') {
+      this.monthShown.set(this.filters.controls.from.value.slice(0, 7))
+    }
+    this.view.set(view)
+    this.page.set(1)
+    this.reload()
+  }
+
+  protected shiftMonth(step: number): void {
+    const [y, m] = this.monthShown().split('-').map(Number)
+    this.monthShown.set(
+      new Date(Date.UTC(y, m - 1 + step, 1)).toISOString().slice(0, 7)
+    )
+    this.reload()
+  }
+
+  protected thisMonth(): void {
+    this.monthShown.set(todayInOffice().slice(0, 7))
+    this.reload()
+  }
+
+  /** From the month grid to the list of that day. */
+  protected openDay(day: string): void {
+    this.view.set('list')
+    this.page.set(1)
+    // The filters' change reloads the list.
+    this.filters.patchValue({ from: day, to: day })
+  }
+
+  protected bookingTitle(b: BookingListItem): string {
+    return [
+      `${b.reference} · ${BOOKING_STATUS_LABEL[b.status]}`,
+      b.partnerName ? `${b.clientName} (${b.partnerName})` : b.clientName,
+      `${b.pickupLabel} → ${b.dropoffLabel}`,
+      b.driverName ? `${b.driverName} · ${b.vehiclePlate}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n')
+  }
+
   /** Which date field's calendar is open. */
   protected readonly picker = signal<'from' | 'to' | null>(null)
   protected readonly pickerAnchor = computed(() =>
@@ -168,6 +274,10 @@ export class BookingsComponent {
       const unassigned = this.unassigned()
       const status = this.status()
       untracked(() => {
+        // Links from the dashboard open the list they describe.
+        if (unassigned || status) {
+          this.view.set('list')
+        }
         if (unassigned) {
           this.filters.patchValue(
             { unassigned: true, from: todayInOffice(), to: todayInOffice(2) },
@@ -228,18 +338,42 @@ export class BookingsComponent {
     this.reload()
   }
 
+  /** Every page of the query, as one result (the month view shows all bookings of the month). */
+  private allPages(
+    query: BookingQuery
+  ): Observable<PagedResult<BookingListItem>> {
+    return this.api.bookings(query).pipe(
+      switchMap(first => {
+        const pages = Math.ceil(first.total / MONTH_PAGE)
+        if (pages <= 1) return of(first)
+        return forkJoin(
+          Array.from({ length: pages - 1 }, (_, i) =>
+            this.api.bookings({ ...query, page: i + 2 })
+          )
+        ).pipe(
+          map(rest => ({
+            ...first,
+            items: [first, ...rest].flatMap(p => p.items),
+          }))
+        )
+      })
+    )
+  }
+
   private reload(): void {
     this.refresh?.unsubscribe()
     const v = this.filters.getRawValue()
+    const month = this.view() === 'month'
     const query: BookingQuery = {
       ...v,
+      ...(month ? this.monthRange() : {}),
       status: v.status || null,
-      page: this.page(),
-      pageSize: PAGE_SIZE,
+      page: month ? 1 : this.page(),
+      pageSize: month ? MONTH_PAGE : PAGE_SIZE,
     }
     this.loading.set(true)
     this.refresh = poll(
-      () => this.api.bookings(query),
+      () => (month ? this.allPages(query) : this.api.bookings(query)),
       undefined,
       err => {
         this.loading.set(false)
