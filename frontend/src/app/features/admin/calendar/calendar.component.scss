@@ -1,8 +1,8 @@
 // Services calendar. Bars are absolutely placed by percentage, so the browser lays out each row once;
 // hover and selection only change colours and a transform (no layout work while moving the mouse).
-$head: 13.5rem;
-$lane: 30px;
-$pad: 6px;
+$head: 15rem;
+$lane: 48px;
+$pad: 8px;
 
 .cal {
   @apply grid grid-cols-1 gap-5 xl:grid-cols-[16rem_minmax(0,1fr)];
@@ -180,11 +180,11 @@ $pad: 6px;
   }
 
   &__axis {
-    @apply sticky top-0 z-30 flex h-10 border-b border-ink-600 bg-ink-900/95 backdrop-blur;
+    @apply sticky top-0 z-30 flex h-12 border-b border-ink-600 bg-ink-900/95 backdrop-blur;
   }
 
   &__corner {
-    @apply sticky left-0 z-10 flex shrink-0 items-center border-r border-ink-600 bg-ink-900 px-3 text-[10px] uppercase tracking-widest text-ivory-400;
+    @apply sticky left-0 z-10 flex shrink-0 items-center border-r border-ink-600 bg-ink-900 px-3 text-xs uppercase tracking-widest text-ivory-400;
     width: $head;
   }
 
@@ -193,15 +193,15 @@ $pad: 6px;
   }
 
   &__tick {
-    @apply absolute top-0 flex h-full items-center pl-1.5 text-[11px] tabular-nums text-ivory-400;
+    @apply absolute top-0 flex h-full items-center pl-2 text-xs tabular-nums text-ivory-400;
 
     &--major {
-      @apply text-ivory-200;
+      @apply font-semibold text-ivory;
     }
   }
 
   &__tick-day {
-    @apply whitespace-nowrap text-[11px] uppercase tracking-wider;
+    @apply whitespace-nowrap text-[13px] uppercase tracking-wider;
   }
 
   &__rows {
@@ -238,7 +238,7 @@ $pad: 6px;
   }
 
   &__row {
-    @apply relative flex border-b border-ink-800;
+    @apply relative flex border-b border-ink-700;
 
     &:hover {
       @apply bg-white/[0.015];
@@ -259,15 +259,15 @@ $pad: 6px;
   }
 
   &__row-title {
-    @apply w-full truncate pr-6 text-sm text-ivory;
+    @apply w-full truncate pr-8 text-[15px] font-semibold text-ivory;
   }
 
   &__row-sub {
-    @apply w-full truncate text-[10px] text-ivory-400;
+    @apply w-full truncate text-xs text-ivory-400;
   }
 
   &__row-count {
-    @apply absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-ink-700 px-1.5 text-[10px] tabular-nums text-ivory-300;
+    @apply absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-ink-700 px-2 py-0.5 text-xs tabular-nums text-ivory-200;
   }
 
   &__track {
@@ -285,14 +285,15 @@ $pad: 6px;
   }
 
   &__absence-label {
-    @apply absolute bottom-0.5 left-1.5 whitespace-nowrap text-[10px] uppercase tracking-wider;
+    @apply absolute bottom-1 left-2 whitespace-nowrap text-xs uppercase tracking-wider;
     color: var(--absence);
   }
 
   // A ride
   &__bar {
-    @apply absolute z-10 flex items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-[5px] border px-2 text-left text-[11px] leading-none;
-    height: $lane - 4px;
+    // Time on top, who and where under it, both centred.
+    @apply absolute z-10 flex flex-col items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-md border-2 px-2 text-center text-xs leading-none shadow-sm;
+    height: $lane - 6px;
     min-width: 6px;
     transition:
       transform 0.15s ease,
@@ -329,7 +330,7 @@ $pad: 6px;
     }
 
     &--done {
-      @apply border-ink-500 bg-ink-700 text-ivory-400;
+      @apply border-ink-500 bg-ink-700 text-ivory-200;
     }
 
     &--cancelled {
@@ -355,11 +356,11 @@ $pad: 6px;
   }
 
   &__bar-time {
-    @apply font-semibold tabular-nums;
+    @apply text-sm font-bold tabular-nums;
   }
 
   &__bar-text {
-    @apply truncate opacity-90;
+    @apply max-w-full truncate opacity-95;
   }
 
   &__band {

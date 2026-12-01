@@ -133,7 +133,7 @@ describe('BookingComponent', () => {
             to: 'Fiumicino',
             toLat: '41.79',
             toLng: '12.25',
-            date: '2026-12-01',
+            date: '2099-12-01',
             time: '09:30',
             pax: '3',
           },
@@ -147,7 +147,7 @@ describe('BookingComponent', () => {
 
     const request = http.expectOne({ method: 'POST', url: '/api/quotes' })
       .request.body as { pickupAt: string; passengers: number }
-    expect(request.pickupAt).toBe('2026-12-01T09:30:00')
+    expect(request.pickupAt).toBe('2099-12-01T09:30:00')
     expect(request.passengers).toBe(3)
   })
 })

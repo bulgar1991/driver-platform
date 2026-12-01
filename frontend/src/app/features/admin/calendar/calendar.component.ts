@@ -60,16 +60,16 @@ import {
 import { MiniMonthComponent } from './mini-month/mini-month.component'
 
 /** Height of one lane of bars, and the padding above and below them (px; mirrored in the SCSS). */
-const LANE = 30
-const PAD = 6
+const LANE = 48
+const PAD = 8
 /** Width of a day on the time axis, per period: wide enough to read, then the timeline scrolls. */
 const DAY_WIDTH: Record<Period, number> = {
   day: 1440,
   days2: 840,
   days3: 620,
-  week: 220,
-  weeks2: 130,
-  month: 64,
+  week: 320,
+  weeks2: 220,
+  month: 150,
 }
 
 /** Shortest bar on screen (px), per period. */
@@ -77,9 +77,9 @@ const MIN_BAR: Record<Period, number> = {
   day: 104,
   days2: 96,
   days3: 90,
-  week: 64,
-  weeks2: 40,
-  month: 22,
+  week: 120,
+  weeks2: 110,
+  month: 104,
 }
 
 type Tone =
@@ -322,7 +322,7 @@ export class CalendarComponent implements OnInit {
   }
 
   protected rowHeight(row: Row): number {
-    return Math.max(row.lanes * LANE + PAD * 2, 46)
+    return Math.max(row.lanes * LANE + PAD * 2, 64)
   }
 
   protected tone(r: CalendarRide): Tone {
@@ -492,7 +492,7 @@ export class CalendarComponent implements OnInit {
       const top = this.rowTops()[i]
       for (const bar of row.bars) {
         const y1 = top + PAD + bar.lane * LANE
-        const y2 = y1 + LANE - 4
+        const y2 = y1 + LANE - 6
         if (
           bar.left < x2 &&
           bar.left + bar.width > x1 &&
