@@ -21,6 +21,7 @@ import {
   thisMonthInOffice,
 } from '@/core/utils/month'
 import { problemMessage } from '@/core/utils/problem'
+import { todayInOffice } from '@/core/utils/local-time'
 import { IconComponent } from '@/shared/components/icon/icon.component'
 import { MoneyPipe } from '@/shared/pipes/money.pipe'
 import { DatePickerDirective } from '@/shared/components/date-picker'
@@ -112,6 +113,63 @@ export class DriverPayComponent {
       pay: rides.reduce((t, r) => t + (r.driverPay ?? 0), 0),
     }))
   })
+
+  /** The month as a classic calendar, Monday → Sunday: each day with its rides and their pay. */
+  protected readonly monthWeeks = computed(() => {
+    const month = this.month()
+    const byDay = new Map(this.days().map(d => [d.date, d]))
+    const [y, m] = splitMonth(month)
+    const last = `${month}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}`
+    const addDay = (d: string, n: number) =>
+      new Date(Date.parse(d + 'T00:00:00Z') + n * 86_400_000)
+        .toISOString()
+        .slice(0, 10)
+    const first = `${month}-01`
+    const weekday = new Date(first + 'T00:00:00Z').getUTCDay()
+    const weeks: {
+      date: string
+      inMonth: boolean
+      rides: DriverPayRide[]
+      pay: number
+      missing: number
+    }[][] = []
+    let d = addDay(first, -((weekday + 6) % 7))
+    while (d <= last) {
+      const week = []
+      for (let i = 0; i < 7; i++, d = addDay(d, 1)) {
+        const day = d.startsWith(month) ? byDay.get(d) : undefined
+        const rides = day?.rides ?? []
+        week.push({
+          date: d,
+          inMonth: d.startsWith(month),
+          rides,
+          pay: day?.pay ?? 0,
+          missing: rides.filter(r => this.needsPay(r)).length,
+        })
+      }
+      weeks.push(week)
+    }
+    return weeks
+  })
+  protected readonly today = todayInOffice()
+
+  /** A completed ride with no pay typed yet. */
+  protected needsPay(r: DriverPayRide): boolean {
+    return r.driverPay === null && r.status === 'Completed'
+  }
+
+  /** From the month grid to the ride's pay field in the list below. */
+  protected goToPay(r: DriverPayRide): void {
+    const input = document.getElementById('pay-' + r.bookingId)
+    if (input instanceof HTMLInputElement) {
+      input.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      input.focus({ preventScroll: true })
+    }
+  }
+
+  protected rideTitle(r: DriverPayRide): string {
+    return `${r.reference} · ${r.driverName} · ${r.vehiclePlate}\n${r.pickupAddress} → ${r.dropoffAddress}`
+  }
 
   /** Drivers who have rides this month, for the filter. */
   protected readonly rideDrivers = computed(() => {

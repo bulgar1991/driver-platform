@@ -1618,6 +1618,9 @@
     "6323640750169368178": "Ereignis hinzufügen",
     "8876734978697169110": "{VAR_PLURAL, plural, =1 {1 Schicht} other {{INTERPOLATION} Schichten}}",
     "7228378531052564799": "Neue Schicht an diesem Tag",
-    "4868116944328342159": "Klicken Sie auf eine Schicht, um sie zu bearbeiten, auf eine Fahrt, um sie zuzuweisen, auf eine Tageszahl, um den Tag zu öffnen, oder auf + für eine neue Schicht an diesem Tag."
+    "4868116944328342159": "Klicken Sie auf eine Schicht, um sie zu bearbeiten, auf eine Fahrt, um sie zuzuweisen, auf eine Tageszahl, um den Tag zu öffnen, oder auf + für eine neue Schicht an diesem Tag.",
+    "2606264355264254161": "Abgeschlossene Fahrten ohne Fahrervergütung",
+    "3807915075585418676": "keine Vergütung",
+    "1302301954131600036": "Klicken Sie im Kalender auf eine Fahrt, um ihre Vergütung in der Liste unten einzugeben."
   }
 }

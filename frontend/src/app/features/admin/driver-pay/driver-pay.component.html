@@ -146,6 +146,71 @@
       </mat-form-field>
     </header>
 
+    <div class="pmonth">
+      <div class="pmonth__head" aria-hidden="true">
+        @for (d of monthWeeks()[0]; track d.date) {
+          <span>{{ d.date | date: 'EEEE' }}</span>
+        }
+      </div>
+      @for (week of monthWeeks(); track week[0].date) {
+        <div class="pmonth__week">
+          @for (d of week; track d.date) {
+            <div
+              class="pmonth__day"
+              [class.pmonth__day--out]="!d.inMonth"
+              [class.pmonth__day--today]="d.date === today">
+              <div class="pmonth__day-head">
+                <span class="pmonth__num">{{ d.date | date: 'd' }}</span>
+                @if (d.missing) {
+                  <span
+                    class="pmonth__missing"
+                    i18n-title
+                    title="Completed rides with no driver pay yet"
+                    >⚠ {{ d.missing }}</span
+                  >
+                }
+                @if (d.rides.length) {
+                  <span class="pmonth__pay">{{ d.pay | money }}</span>
+                }
+              </div>
+              @for (r of d.rides; track r.bookingId) {
+                <button
+                  type="button"
+                  class="pmonth__ride"
+                  [class.pmonth__ride--paid]="r.driverPay !== null"
+                  [class.pmonth__ride--missing]="needsPay(r)"
+                  [attr.title]="rideTitle(r)"
+                  (click)="goToPay(r)">
+                  <span class="pmonth__line">
+                    <strong>{{ r.pickupAt | date: 'HH:mm' }}</strong>
+                    <span class="pmonth__amount">
+                      @if (r.driverPay !== null) {
+                        {{ r.driverPay | money: r.currency }}
+                      } @else if (needsPay(r)) {
+                        <ng-container i18n>no pay</ng-container>
+                      } @else {
+                        –
+                      }
+                    </span>
+                  </span>
+                  <span class="pmonth__line pmonth__driver">
+                    <app-icon name="users" />
+                    <span class="pmonth__truncate">{{ r.driverName }}</span>
+                  </span>
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+    <p class="driver-pay__muted"
+      ><ng-container i18n
+        >Click a ride in the calendar to type its pay in the list
+        below.</ng-container
+      ></p
+    >
+
     <div class="driver-pay__table-wrap">
       <table class="driver-pay__table driver-pay__table--rides">
         <thead>
@@ -217,6 +282,7 @@
                     <input
                       matInput
                       #pay
+                      [id]="'pay-' + r.bookingId"
                       type="number"
                       min="0"
                       step="0.5"

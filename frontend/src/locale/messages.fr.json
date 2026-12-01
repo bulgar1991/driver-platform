@@ -1618,6 +1618,9 @@
     "6323640750169368178": "Ajouter un événement",
     "8876734978697169110": "{VAR_PLURAL, plural, =1 {1 service} other {{INTERPOLATION} services}}",
     "7228378531052564799": "Nouveau service ce jour-là",
-    "4868116944328342159": "Cliquez sur un service pour le modifier, sur une course pour l'attribuer, sur un numéro de jour pour l'ouvrir, ou sur + pour un nouveau service ce jour-là."
+    "4868116944328342159": "Cliquez sur un service pour le modifier, sur une course pour l'attribuer, sur un numéro de jour pour l'ouvrir, ou sur + pour un nouveau service ce jour-là.",
+    "2606264355264254161": "Courses terminées sans rémunération chauffeur",
+    "3807915075585418676": "non payée",
+    "1302301954131600036": "Cliquez sur une course dans le calendrier pour saisir sa rémunération dans la liste ci-dessous."
   }
 }
