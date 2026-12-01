@@ -50,6 +50,7 @@ import {
   Bar,
   buildRows,
   GroupBy,
+  mondayOf,
   Period,
   periodRange,
   Row,
@@ -80,6 +81,17 @@ const MIN_BAR: Record<Period, number> = {
   week: 120,
   weeks2: 110,
   month: 104,
+}
+
+/** Rides listed in a day box of the month grid before "+n more". */
+const MONTH_CHIPS = 4
+
+interface MonthDay {
+  date: string
+  inMonth: boolean
+  rides: CalendarRide[]
+  pending: number
+  revenue: number
 }
 
 type Tone =
@@ -274,6 +286,39 @@ export class CalendarComponent implements OnInit {
     }
   })
 
+  /** Month period as a classic calendar: weeks Monday→Sunday, each day with its rides. */
+  protected readonly monthGrid = computed(
+    () => this.period() === 'month' && this.mode() === 'timeline'
+  )
+  protected readonly monthChips = MONTH_CHIPS
+  protected readonly monthWeeks = computed<MonthDay[][]>(() => {
+    const { from, to } = this.range()
+    const byDay = new Map<string, CalendarRide[]>()
+    for (const r of [...this.rides()].sort((a, b) =>
+      a.start.localeCompare(b.start)
+    )) {
+      const day = r.start.slice(0, 10)
+      byDay.set(day, [...(byDay.get(day) ?? []), r])
+    }
+    const weeks: MonthDay[][] = []
+    for (let d = mondayOf(from); d <= to; ) {
+      const week: MonthDay[] = []
+      for (let i = 0; i < 7; i++, d = addDays(d, 1)) {
+        const rides = byDay.get(d) ?? []
+        const live = rides.filter(r => r.status !== 'Cancelled')
+        week.push({
+          date: d,
+          inMonth: d >= from && d <= to,
+          rides,
+          pending: live.filter(r => this.tone(r) === 'pending').length,
+          revenue: sum(live.map(r => r.totalPrice)),
+        })
+      }
+      weeks.push(week)
+    }
+    return weeks
+  })
+
   protected readonly tableRides = computed(() =>
     [...this.rides()].sort((a, b) => a.start.localeCompare(b.start))
   )
@@ -342,7 +387,10 @@ export class CalendarComponent implements OnInit {
   }
 
   protected barTitle(bar: Bar): string {
-    const r = bar.ride
+    return this.rideTitle(bar.ride)
+  }
+
+  protected rideTitle(r: CalendarRide): string {
     return [
       `${r.reference} · ${r.pickupLocal.slice(11, 16)} · ${r.durationMinutes} min`,
       r.partnerName ? `${r.clientName} (${r.partnerName})` : r.clientName,
@@ -381,6 +429,12 @@ export class CalendarComponent implements OnInit {
   protected step(direction: number): void {
     this.anchor.set(shiftAnchor(this.anchor(), this.period(), direction))
     this.load()
+  }
+
+  /** From the month grid to that day's timeline. */
+  protected openDay(date: string): void {
+    this.anchor.set(date)
+    this.setPeriod('day')
   }
 
   protected goTo(date: string): void {

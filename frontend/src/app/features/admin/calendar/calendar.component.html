@@ -29,22 +29,24 @@
       </div>
     </div>
 
-    <div class="cal__block">
-      <p class="cal__label" i18n>Rows</p>
-      <div class="cal__segments">
-        @for (g of groups; track g.value) {
-          <button
-            type="button"
-            class="cal__segment"
-            [class.cal__segment--on]="groupBy() === g.value"
-            [attr.aria-pressed]="groupBy() === g.value"
-            (click)="groupBy.set(g.value)">
-            <app-icon [name]="g.icon" />
-            {{ g.label }}
-          </button>
-        }
+    @if (!monthGrid()) {
+      <div class="cal__block">
+        <p class="cal__label" i18n>Rows</p>
+        <div class="cal__segments">
+          @for (g of groups; track g.value) {
+            <button
+              type="button"
+              class="cal__segment"
+              [class.cal__segment--on]="groupBy() === g.value"
+              [attr.aria-pressed]="groupBy() === g.value"
+              (click)="groupBy.set(g.value)">
+              <app-icon [name]="g.icon" />
+              {{ g.label }}
+            </button>
+          }
+        </div>
       </div>
-    </div>
+    }
 
     <div class="cal__block">
       <mat-form-field subscriptSizing="dynamic" class="cal__search">
@@ -231,7 +233,91 @@
       <p class="alert alert--error" role="alert">{{ message }}</p>
     }
 
-    @if (mode() === 'timeline') {
+    @if (monthGrid()) {
+      <div class="month" [class.month--loading]="loading()">
+        <div class="month__head" aria-hidden="true">
+          @for (d of monthWeeks()[0]; track d.date) {
+            <span>{{ d.date | date: 'EEEE' }}</span>
+          }
+        </div>
+        @for (week of monthWeeks(); track week[0].date) {
+          <div class="month__week">
+            @for (d of week; track d.date) {
+              <div
+                class="month__day"
+                [class.month__day--out]="!d.inMonth"
+                [class.month__day--today]="d.date === today"
+                [class.month__day--busy]="d.rides.length">
+                <button
+                  type="button"
+                  class="month__day-head"
+                  i18n-title
+                  title="Open this day"
+                  (click)="openDay(d.date)">
+                  <span class="month__num">{{ d.date | date: 'd' }}</span>
+                  @if (d.rides.length) {
+                    <span class="month__count"
+                      ><ng-container i18n
+                        >{d.rides.length, plural, =1 {1 ride} other
+                        {{{ d.rides.length }} rides}}</ng-container
+                      ></span
+                    >
+                  }
+                  @if (d.pending) {
+                    <span class="month__pending" i18n-title title="To assign"
+                      >⚠ {{ d.pending }}</span
+                    >
+                  }
+                </button>
+                @if (d.inMonth) {
+                  <ul class="month__rides">
+                    @for (r of d.rides.slice(0, monthChips); track r.id) {
+                      <li>
+                        <button
+                          type="button"
+                          class="month__ride cal__bar--{{ tone(r) }}"
+                          [class.cal__bar--selected]="selected().has(r.id)"
+                          [attr.title]="rideTitle(r)"
+                          (click)="barClick($event, r)"
+                          (contextmenu)="barMenu($event, r)">
+                          <span class="month__ride-time">{{
+                            r.pickupLocal.slice(11, 16)
+                          }}</span>
+                          <span class="month__ride-text">{{
+                            r.partnerName ?? r.clientName
+                          }}</span>
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                  @if (d.rides.length > monthChips) {
+                    <button
+                      type="button"
+                      class="month__more"
+                      (click)="openDay(d.date)"
+                      ><ng-container i18n
+                        >+{{ d.rides.length - monthChips }} more</ng-container
+                      ></button
+                    >
+                  }
+                  @if (d.revenue) {
+                    <span class="month__revenue"
+                      >{{ d.revenue | number: '1.0-0' }}
+                      {{ data()?.currency }}</span
+                    >
+                  }
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+      <p class="cal__hint" i18n
+        >Click a ride to open it, or a day number to see that day on the
+        timeline. Right-click or Ctrl/⌘-click selects rides; Esc clears the
+        selection.</p
+      >
+    } @else if (mode() === 'timeline') {
       <div
         #scrollBox
         class="cal__scroll"

@@ -447,6 +447,96 @@ $pad: 8px;
   }
 }
 
+// Month as a classic calendar: seven columns, one box per day with its rides.
+.month {
+  @apply overflow-hidden rounded-sm border border-ink-600 bg-ink-900 transition-opacity;
+
+  &--loading {
+    @apply opacity-60;
+  }
+
+  &__head,
+  &__week {
+    @apply grid grid-cols-7;
+  }
+
+  &__head span {
+    @apply border-b border-ink-600 py-2.5 text-center text-xs font-semibold uppercase tracking-widest text-ivory-300;
+  }
+
+  &__week + &__week {
+    @apply border-t border-ink-700;
+  }
+
+  &__day {
+    @apply flex min-h-[9.5rem] min-w-0 flex-col gap-1.5 p-1.5 sm:p-2;
+
+    & + & {
+      @apply border-l border-ink-700;
+    }
+
+    &--out {
+      @apply bg-ink-950/60;
+
+      .month__num {
+        @apply text-ivory-400/60;
+      }
+    }
+
+    &--busy {
+      @apply bg-gold/[0.03];
+    }
+
+    &--today {
+      @apply bg-gold/[0.08] shadow-[inset_0_0_0_2px] shadow-gold/70;
+
+      .month__num {
+        @apply bg-gold text-ink-950;
+      }
+    }
+  }
+
+  &__day-head {
+    @apply flex flex-wrap items-center gap-1.5 rounded-sm px-0.5 text-left transition-colors hover:bg-white/5;
+  }
+
+  &__num {
+    @apply flex h-8 min-w-8 items-center justify-center rounded-full px-1 text-base font-bold tabular-nums text-ivory;
+  }
+
+  &__count {
+    @apply text-xs text-ivory-300;
+  }
+
+  &__pending {
+    @apply ml-auto rounded-full bg-warning/20 px-1.5 py-0.5 text-[11px] font-semibold text-warning;
+  }
+
+  &__rides {
+    @apply flex flex-col gap-1;
+  }
+
+  &__ride {
+    @apply flex w-full min-w-0 items-center justify-center gap-1.5 rounded-md border-2 px-1.5 py-1 text-center text-xs leading-tight transition hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold;
+  }
+
+  &__ride-time {
+    @apply shrink-0 font-bold tabular-nums;
+  }
+
+  &__ride-text {
+    @apply truncate;
+  }
+
+  &__more {
+    @apply self-center rounded-sm px-2 py-0.5 text-xs font-semibold text-gold hover:bg-gold/10;
+  }
+
+  &__revenue {
+    @apply mt-auto text-right text-[11px] tabular-nums text-ivory-400;
+  }
+}
+
 @keyframes cal-rise {
   from {
     opacity: 0;
@@ -456,6 +546,7 @@ $pad: 8px;
 
 @media (prefers-reduced-motion: reduce) {
   .cal__bar,
+  .month__ride,
   .cal__selection {
     animation: none;
     transition: none;
