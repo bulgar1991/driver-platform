@@ -280,12 +280,20 @@
                           [attr.title]="rideTitle(r)"
                           (click)="barClick($event, r)"
                           (contextmenu)="barMenu($event, r)">
-                          <span class="month__ride-time">{{
-                            r.pickupLocal.slice(11, 16)
-                          }}</span>
-                          <span class="month__ride-text">{{
-                            r.partnerName ?? r.clientName
-                          }}</span>
+                          <span class="month__ride-line">
+                            <span class="month__ride-time">{{
+                              r.pickupLocal.slice(11, 16)
+                            }}</span>
+                            <span class="month__ride-text">{{
+                              r.partnerName ?? r.clientName
+                            }}</span>
+                          </span>
+                          <span class="month__ride-driver">
+                            <app-icon name="users" />
+                            <span class="month__ride-text">{{
+                              r.driverName ?? tx.notAssigned
+                            }}</span>
+                          </span>
                         </button>
                       </li>
                     }

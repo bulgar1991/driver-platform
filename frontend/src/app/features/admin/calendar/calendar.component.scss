@@ -516,8 +516,22 @@ $pad: 8px;
     @apply flex flex-col gap-1;
   }
 
+  // Time and client on the first line, the driver under it.
   &__ride {
-    @apply flex w-full min-w-0 items-center justify-center gap-1.5 rounded-md border-2 px-1.5 py-1 text-center text-xs leading-tight transition hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold;
+    @apply flex w-full min-w-0 flex-col items-center gap-0.5 rounded-md border-2 px-1.5 py-1 text-center text-xs leading-tight transition hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold;
+  }
+
+  &__ride-line,
+  &__ride-driver {
+    @apply flex max-w-full min-w-0 items-center justify-center gap-1.5;
+  }
+
+  &__ride-driver {
+    @apply gap-1 text-[11px] opacity-85;
+
+    app-icon {
+      @apply h-3 w-3 shrink-0;
+    }
   }
 
   &__ride-time {
