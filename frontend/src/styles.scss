@@ -18,6 +18,7 @@
 }
 
 // Admin → Messages: one message in full.
-.p-drawer.p-drawer.message-drawer {
+.p-drawer.p-drawer.message-drawer,
+.p-drawer.p-drawer.shift-drawer {
   width: min(36rem, 100vw) !important;
 }

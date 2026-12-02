@@ -12,6 +12,7 @@ import {
   untracked,
 } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
+import { Drawer } from 'primeng/drawer'
 import { FormsModule } from '@angular/forms'
 import { Router } from '@angular/router'
 import { MatFormField } from '@angular/material/form-field'
@@ -51,6 +52,13 @@ interface MonthDay {
  * Dispatch: the rides still to assign on the left (only new, unassigned and not yet past), the
  * shifts on the right. Opens on the whole current month; a day can be opened on its own.
  */
+interface DayBar {
+  shift: Shift
+  /** Position on the day, in % of the hours shown. */
+  left: number
+  width: number
+}
+
 @Component({
   selector: 'app-shifts',
   imports: [
@@ -66,6 +74,7 @@ interface MonthDay {
     IconComponent,
     ShiftCardComponent,
     ShiftEditorComponent,
+    Drawer,
   ],
   templateUrl: './shifts.component.html',
   styleUrl: './shifts.component.scss',
@@ -116,6 +125,45 @@ export class ShiftsComponent {
     warnings?: string[]
   } | null>(null)
   protected readonly busyId = signal<string | null>(null)
+  /** The shift opened from the day calendar, in the side panel with all its details. */
+  protected readonly openShiftId = signal<string | null>(null)
+  protected readonly openShift = computed(
+    () => this.shifts().find(s => s.id === this.openShiftId()) ?? null
+  )
+  /** The day as a calendar: the hours across, one row per driver, each shift a bar at its time. */
+  protected readonly dayHours = computed(() => {
+    const day = this.day()
+    let first = 6
+    let last = 22
+    for (const s of this.shifts()) {
+      first = Math.min(first, Math.floor(this.hourOf(s.startsAt, day)))
+      last = Math.max(last, Math.ceil(this.hourOf(s.endsAt, day)))
+    }
+    return Array.from({ length: last - first }, (_, i) => first + i)
+  })
+  protected readonly dayRows = computed(() => {
+    const day = this.day()
+    const hours = this.dayHours()
+    const first = hours[0]
+    const span = hours.length
+    const rows = new Map<string, { driverName: string; bars: DayBar[] }>()
+    for (const s of [...this.shifts()].sort((a, b) =>
+      a.startsAt.localeCompare(b.startsAt)
+    )) {
+      const start = this.hourOf(s.startsAt, day)
+      const end = Math.max(this.hourOf(s.endsAt, day), start + 0.25)
+      const row = rows.get(s.driverId) ?? { driverName: s.driverName, bars: [] }
+      row.bars.push({
+        shift: s,
+        left: ((start - first) / span) * 100,
+        width: ((end - start) / span) * 100,
+      })
+      rows.set(s.driverId, row)
+    }
+    return [...rows.values()].sort((a, b) =>
+      a.driverName.localeCompare(b.driverName)
+    )
+  })
 
   protected readonly editorOpen = signal(false)
   protected readonly editing = signal<Shift | null>(null)
@@ -251,6 +299,19 @@ export class ShiftsComponent {
   }
 
   private readonly locale = inject(LOCALE_ID)
+
+  /** Hours since the start of `day` (office time), kept inside the day for shifts crossing midnight. */
+  private hourOf(at: string, day: string): number {
+    if (at.slice(0, 10) < day) return 0
+    if (at.slice(0, 10) > day) return 24
+    return Number(at.slice(11, 13)) + Number(at.slice(14, 16)) / 60
+  }
+
+  /** From the side panel to the shift editor. */
+  protected editOpenShift(shift: Shift): void {
+    this.openShiftId.set(null)
+    this.editShift(shift)
+  }
 
   private hm(at: string): string {
     return formatDate(at, 'HH:mm', this.locale)

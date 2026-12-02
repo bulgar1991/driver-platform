@@ -278,19 +278,74 @@
             {{ shifts().length }} shifts</ng-container
           ></h2
         >
-        <div class="shifts__cards">
-          @for (s of shifts(); track s.id) {
-            <app-shift-card
-              [shift]="s"
-              [busy]="busyId() === s.id"
-              (edit)="editShift($event)"
-              (statusChange)="onStatusChange($event)" />
-          } @empty {
-            <p class="shifts__muted"
-              ><ng-container i18n>No shifts yet on this day.</ng-container></p
-            >
-          }
-        </div>
+        @if (dayRows().length) {
+          <div class="sday" [class.sday--loading]="loading()">
+            <div class="sday__inner">
+              <div class="sday__row sday__row--head" aria-hidden="true">
+                <span class="sday__who"></span>
+                <div class="sday__track">
+                  @for (h of dayHours(); track h) {
+                    <span
+                      class="sday__hour"
+                      [style.left.%]="($index / dayHours().length) * 100"
+                      >{{ h < 10 ? '0' + h : h }}:00</span
+                    >
+                  }
+                </div>
+              </div>
+              @for (row of dayRows(); track row.driverName) {
+                <div class="sday__row">
+                  <span class="sday__who">
+                    <app-icon name="users" />
+                    <span class="sday__truncate">{{ row.driverName }}</span>
+                  </span>
+                  <div class="sday__track">
+                    @for (h of dayHours(); track h) {
+                      <span
+                        class="sday__line"
+                        [style.left.%]="
+                          ($index / dayHours().length) * 100
+                        "></span>
+                    }
+                    @for (bar of row.bars; track bar.shift.id) {
+                      <button
+                        type="button"
+                        class="sday__bar smonth__shift smonth__shift--{{
+                          bar.shift.status | lowercase
+                        }}"
+                        [class.sday__bar--open]="openShiftId() === bar.shift.id"
+                        [style.left.%]="bar.left"
+                        [style.width.%]="bar.width"
+                        [attr.title]="shiftTitle(bar.shift)"
+                        (click)="openShiftId.set(bar.shift.id)">
+                        <strong class="sday__truncate"
+                          >{{ bar.shift.startsAt | date: 'HH:mm' }}–{{
+                            bar.shift.endsAt | date: 'HH:mm'
+                          }}</strong
+                        >
+                        <span class="sday__truncate"
+                          >{{ bar.shift.vehiclePlate }} ·
+                          <ng-container i18n>{bar.shift.bookings.length, plural,
+                            =1 {1 ride}
+                            other {{{ bar.shift.bookings.length }} rides}
+                          }</ng-container></span
+                        >
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+          <p class="shifts__muted" i18n
+            >Click a shift to see all its details, send it or change its
+            status.</p
+          >
+        } @else {
+          <p class="shifts__muted"
+            ><ng-container i18n>No shifts yet on this day.</ng-container></p
+          >
+        }
       </section>
     }
   </div>
@@ -311,3 +366,17 @@
     }
   </app-dialog>
 </ng-template>
+
+<p-drawer
+  position="right"
+  styleClass="shift-drawer"
+  [visible]="openShift() !== null"
+  (visibleChange)="$event || openShiftId.set(null)">
+  @if (openShift(); as s) {
+    <app-shift-card
+      [shift]="s"
+      [busy]="busyId() === s.id"
+      (edit)="editOpenShift($event)"
+      (statusChange)="onStatusChange($event)" />
+  }
+</p-drawer>

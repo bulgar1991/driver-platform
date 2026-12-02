@@ -211,3 +211,60 @@
     @apply shrink-0 text-[10px] font-semibold uppercase tracking-wider;
   }
 }
+
+// A day as a calendar: hours across, one row per driver, each shift a short bar at its time.
+.sday {
+  @apply overflow-x-auto rounded-sm border border-ink-600 bg-ink-900 transition-opacity;
+
+  &--loading {
+    @apply opacity-60;
+  }
+
+  &__inner {
+    @apply min-w-[48rem];
+  }
+
+  &__row {
+    @apply grid grid-cols-[10rem_minmax(0,1fr)] border-b border-ink-700 last:border-b-0;
+
+    &--head {
+      @apply h-8 text-[11px] text-ivory-400;
+    }
+  }
+
+  &__who {
+    @apply flex min-w-0 items-center gap-1.5 border-r border-ink-700 px-3 text-sm font-semibold text-ivory;
+
+    app-icon {
+      @apply h-3.5 w-3.5 shrink-0 text-gold;
+    }
+  }
+
+  &__track {
+    @apply relative min-h-[4rem];
+  }
+
+  &__row--head &__track {
+    @apply min-h-0;
+  }
+
+  &__hour {
+    @apply absolute top-1/2 -translate-y-1/2 pl-1;
+  }
+
+  &__line {
+    @apply absolute inset-y-0 w-px bg-ink-700/70;
+  }
+
+  &__bar {
+    @apply absolute top-2 bottom-2 min-w-[4.5rem] justify-center;
+
+    &--open {
+      @apply outline outline-2 outline-gold;
+    }
+  }
+
+  &__truncate {
+    @apply max-w-full truncate;
+  }
+}

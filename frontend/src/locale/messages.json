@@ -961,6 +961,7 @@
     "5199954923356822542": "Nothing left to assign in this month.",
     "37710259585162024": "Nothing left to assign on this day.",
     "4649766913397298690": "{$INTERPOLATION} · {$INTERPOLATION_1} shifts",
+    "3961730698944018580": "Click a shift to see all its details, send it or change its status.",
     "2075357425479833758": "No shifts yet on this day.",
     "3030316508044060958": "New shift with {$reference}",
     "8348115332757680007": "Shift for {$driver} saved.",
