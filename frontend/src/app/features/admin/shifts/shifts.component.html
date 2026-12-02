@@ -316,18 +316,33 @@
                         [style.width.%]="bar.width"
                         [attr.title]="shiftTitle(bar.shift)"
                         (click)="openShiftId.set(bar.shift.id)">
-                        <strong class="sday__truncate"
-                          >{{ bar.shift.startsAt | date: 'HH:mm' }}–{{
-                            bar.shift.endsAt | date: 'HH:mm'
-                          }}</strong
+                        <span class="sday__head sday__truncate"
+                          ><strong
+                            >{{ bar.shift.startsAt | date: 'HH:mm' }}–{{
+                              bar.shift.endsAt | date: 'HH:mm'
+                            }}</strong
+                          >
+                          · {{ bar.shift.vehiclePlate }}</span
                         >
-                        <span class="sday__truncate"
-                          >{{ bar.shift.vehiclePlate }} ·
-                          <ng-container i18n>{bar.shift.bookings.length, plural,
-                            =1 {1 ride}
-                            other {{{ bar.shift.bookings.length }} rides}
-                          }</ng-container></span
-                        >
+                        <span class="sday__rides">
+                          @for (r of bar.rides; track r.booking.id) {
+                            <span
+                              class="sday__ride"
+                              [class.sday__ride--cancelled]="
+                                r.booking.status === 'Cancelled'
+                              "
+                              [style.left.%]="r.left"
+                              [style.width.%]="r.width"
+                              [attr.title]="rideTitle(r.booking)">
+                              <strong>{{
+                                r.booking.pickupAt | date: 'HH:mm'
+                              }}</strong>
+                              <span class="sday__truncate">{{
+                                r.booking.reference
+                              }}</span>
+                            </span>
+                          }
+                        </span>
                       </button>
                     }
                   </div>

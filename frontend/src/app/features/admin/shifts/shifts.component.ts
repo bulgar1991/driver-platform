@@ -57,6 +57,8 @@ interface DayBar {
   /** Position on the day, in % of the hours shown. */
   left: number
   width: number
+  /** Its rides, placed inside the bar (in % of the shift). */
+  rides: { booking: BookingListItem; left: number; width: number }[]
 }
 
 @Component({
@@ -102,6 +104,8 @@ export class ShiftsComponent {
   private refresh?: Subscription
 
   protected readonly mode = signal<ShiftsView>('month')
+  /** Set when the day is picked on this page (Day button, arrows, a day number), not by a link. */
+  private dayFromPage = false
   protected readonly day = signal(todayInOffice())
   protected readonly monthShown = signal(todayInOffice().slice(0, 7))
   /** First and last day loaded. */
@@ -153,10 +157,29 @@ export class ShiftsComponent {
       const start = this.hourOf(s.startsAt, day)
       const end = Math.max(this.hourOf(s.endsAt, day), start + 0.25)
       const row = rows.get(s.driverId) ?? { driverName: s.driverName, bars: [] }
+      const length = end - start
+      const rides = [...s.bookings]
+        .sort((a, b) => a.pickupAt.localeCompare(b.pickupAt))
+        .map(b => {
+          const from = Math.min(
+            Math.max(this.hourOf(this.localTime(b.pickupAt), day), start),
+            end
+          )
+          const to = Math.min(
+            Math.max(from + b.durationMinutes / 60, from + 0.1),
+            end
+          )
+          return {
+            booking: b,
+            left: ((from - start) / length) * 100,
+            width: Math.max(((to - from) / length) * 100, 4),
+          }
+        })
       row.bars.push({
         shift: s,
         left: ((start - first) / span) * 100,
-        width: ((end - start) / span) * 100,
+        width: (length / span) * 100,
+        rides,
       })
       rows.set(s.driverId, row)
     }
@@ -243,8 +266,12 @@ export class ShiftsComponent {
         if (validDay) {
           this.day.set(date)
         }
-        // Month unless a link asks for the day (?view=day&date=…); a date alone picks the month.
-        this.mode.set(view === 'day' && validDay ? 'day' : 'month')
+        // Month by default, also after a reload. The day only when chosen on this page, or when a
+        // link asks for it (?view=day&date=…); a date alone picks its month.
+        this.mode.set(
+          validDay && (view === 'day' || this.dayFromPage) ? 'day' : 'month'
+        )
+        this.dayFromPage = false
         if (month && /^\d{4}-\d{2}$/.test(month)) {
           this.monthShown.set(month)
         } else if (validDay) {
@@ -264,9 +291,8 @@ export class ShiftsComponent {
 
   protected changeDay(value: string): void {
     if (value) {
-      void this.router.navigate([], {
-        queryParams: { view: 'day', date: value },
-      })
+      this.dayFromPage = true
+      void this.router.navigate([], { queryParams: { date: value } })
     }
   }
 
@@ -305,6 +331,11 @@ export class ShiftsComponent {
     return Number(at.slice(11, 13)) + Number(at.slice(14, 16)) / 60
   }
 
+  /** A pickup (with its zone) as office "yyyy-MM-ddTHH:mm", like the shift times. */
+  private localTime(at: string): string {
+    return formatDate(at, "yyyy-MM-dd'T'HH:mm", this.locale)
+  }
+
   /** From the side panel to the shift editor. */
   protected editOpenShift(shift: Shift): void {
     this.openShiftId.set(null)
@@ -332,9 +363,10 @@ export class ShiftsComponent {
   }
 
   private currentParams(): Record<string, string> {
+    // The day is not kept in the address: a reload or a link back opens the month again.
     return this.mode() === 'day'
-      ? { view: 'day', date: this.day() }
-      : { view: 'month', month: this.monthShown() }
+      ? { date: this.day() }
+      : { month: this.monthShown() }
   }
 
   protected shiftDay(days: number): void {
@@ -361,6 +393,7 @@ export class ShiftsComponent {
     this.editorOpen.set(false)
     // Drop the "bookings" query param so a reload does not reopen the editor.
     if (this.bookings()) {
+      this.dayFromPage = this.mode() === 'day'
       void this.router.navigate([], { queryParams: this.currentParams() })
     }
   }
