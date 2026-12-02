@@ -199,6 +199,19 @@
     @apply text-[13px] font-semibold;
   }
 
+  // The shift's rides, one per line, under the driver and car.
+  &__rides {
+    @apply mt-0.5 flex w-full flex-col gap-0.5;
+  }
+
+  &__shift-ride {
+    @apply flex min-w-0 items-center justify-center gap-1 rounded-sm bg-black/30 px-1 py-0.5 text-[11px];
+
+    &--cancelled {
+      @apply line-through opacity-50;
+    }
+  }
+
   &__tag {
     @apply rounded-sm bg-black/25 px-1 text-[10px] uppercase tracking-wider;
   }

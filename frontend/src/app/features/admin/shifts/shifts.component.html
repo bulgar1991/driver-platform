@@ -178,6 +178,18 @@
                       other {{{ s.bookings.length }} rides}
                     }</ng-container>
                   </span>
+                  <span class="smonth__rides">
+                    @for (b of s.bookings; track b.id) {
+                      <span
+                        class="smonth__shift-ride"
+                        [class.smonth__shift-ride--cancelled]="
+                          b.status === 'Cancelled'
+                        ">
+                        <strong>{{ b.pickupAt | date: 'HH:mm' }}</strong>
+                        <span class="smonth__truncate">{{ b.reference }}</span>
+                      </span>
+                    }
+                  </span>
                 </button>
               }
               @for (b of d.unassigned; track b.id) {
