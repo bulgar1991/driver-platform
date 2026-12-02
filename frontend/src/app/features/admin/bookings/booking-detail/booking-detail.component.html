@@ -160,7 +160,7 @@
       <a
         class="booking-detail__link"
         routerLink="/admin/shifts"
-        [queryParams]="{ date: b.pickupAt.slice(0, 10) }"
+        [queryParams]="{ view: 'day', date: b.pickupAt.slice(0, 10) }"
         ><ng-container i18n>Open shifts of that day →</ng-container></a
       >
     </section>

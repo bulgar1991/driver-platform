@@ -243,10 +243,8 @@ export class ShiftsComponent {
         if (validDay) {
           this.day.set(date)
         }
-        // A link to a day (from Bookings, the calendar…) opens that day; the menu opens the month.
-        this.mode.set(
-          view === 'day' || (validDay && view !== 'month') ? 'day' : 'month'
-        )
+        // Month unless a link asks for the day (?view=day&date=…); a date alone picks the month.
+        this.mode.set(view === 'day' && validDay ? 'day' : 'month')
         if (month && /^\d{4}-\d{2}$/.test(month)) {
           this.monthShown.set(month)
         } else if (validDay) {

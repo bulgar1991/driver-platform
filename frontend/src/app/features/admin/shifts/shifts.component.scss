@@ -93,6 +93,11 @@
 
 .shifts__layout--single {
   @apply xl:grid-cols-1;
+
+  // The day calendar first, full width; the rides to assign under it.
+  .shifts__board {
+    @apply order-first;
+  }
 }
 
 // Month as a classic calendar: each day with its shifts and the rides still to assign.
@@ -221,27 +226,27 @@
   }
 
   &__inner {
-    @apply min-w-[48rem];
+    @apply min-w-[64rem];
   }
 
   &__row {
-    @apply grid grid-cols-[10rem_minmax(0,1fr)] border-b border-ink-700 last:border-b-0;
+    @apply grid grid-cols-[13rem_minmax(0,1fr)] border-b border-ink-700 last:border-b-0;
 
     &--head {
-      @apply h-8 text-[11px] text-ivory-400;
+      @apply h-10 text-xs font-semibold text-ivory-300;
     }
   }
 
   &__who {
-    @apply flex min-w-0 items-center gap-1.5 border-r border-ink-700 px-3 text-sm font-semibold text-ivory;
+    @apply flex min-w-0 items-center gap-2 border-r border-ink-700 px-4 text-base font-semibold text-ivory;
 
     app-icon {
-      @apply h-3.5 w-3.5 shrink-0 text-gold;
+      @apply h-4 w-4 shrink-0 text-gold;
     }
   }
 
   &__track {
-    @apply relative min-h-[4rem];
+    @apply relative min-h-[6rem];
   }
 
   &__row--head &__track {
@@ -257,7 +262,11 @@
   }
 
   &__bar {
-    @apply absolute top-2 bottom-2 min-w-[4.5rem] justify-center;
+    @apply absolute top-2.5 bottom-2.5 min-w-[6.5rem] justify-center gap-1 px-2 text-sm;
+
+    strong {
+      @apply text-base;
+    }
 
     &--open {
       @apply outline outline-2 outline-gold;
