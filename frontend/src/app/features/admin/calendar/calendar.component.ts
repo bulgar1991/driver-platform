@@ -87,8 +87,15 @@ interface MonthDay {
   date: string
   inMonth: boolean
   rides: CalendarRide[]
+  /** The rides grouped by shift (one box per shift); a ride without a shift stands alone. */
+  groups: MonthGroup[]
   pending: number
   revenue: number
+}
+
+interface MonthGroup {
+  shiftId: string | null
+  rides: CalendarRide[]
 }
 
 type Tone =
@@ -297,7 +304,7 @@ export class CalendarComponent implements OnInit {
       byDay.set(day, [...(byDay.get(day) ?? []), r])
     }
     const weeks: MonthDay[][] = []
-    for (let d = mondayOf(from); d <= to; ) {
+    for (let d = mondayOf(from); d <= to;) {
       const week: MonthDay[] = []
       for (let i = 0; i < 7; i++, d = addDays(d, 1)) {
         const rides = byDay.get(d) ?? []
@@ -306,6 +313,7 @@ export class CalendarComponent implements OnInit {
           date: d,
           inMonth: d >= from && d <= to,
           rides,
+          groups: groupByShift(rides),
           pending: live.filter(r => this.tone(r) === 'pending').length,
           revenue: sum(live.map(r => r.totalPrice)),
         })
@@ -709,4 +717,25 @@ function toListItem(r: CalendarRide): BookingListItem {
     isReturnLeg: false,
     partnerName: r.partnerName,
   }
+}
+
+/** A day's rides (in time order) as boxes: one per shift with its rides, a ride without one alone. */
+function groupByShift(rides: CalendarRide[]): MonthGroup[] {
+  const groups: MonthGroup[] = []
+  const byShift = new Map<string, MonthGroup>()
+  for (const r of rides) {
+    if (!r.assignmentId) {
+      groups.push({ shiftId: null, rides: [r] })
+      continue
+    }
+    const group = byShift.get(r.assignmentId)
+    if (group) {
+      group.rides.push(r)
+    } else {
+      const created = { shiftId: r.assignmentId, rides: [r] }
+      byShift.set(r.assignmentId, created)
+      groups.push(created)
+    }
+  }
+  return groups
 }

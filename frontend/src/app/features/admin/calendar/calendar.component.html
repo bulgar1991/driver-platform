@@ -257,10 +257,10 @@
                   <span class="month__num">{{ d.date | date: 'd' }}</span>
                   @if (d.rides.length) {
                     <span class="month__count"
-                      ><ng-container i18n
-                        >{d.rides.length, plural, =1 {1 ride} other
-                        {{{ d.rides.length }} rides}}</ng-container
-                      ></span
+                      ><ng-container i18n>{d.rides.length, plural,
+                        =1 {1 ride}
+                        other {{{ d.rides.length }} rides}
+                      }</ng-container></span
                     >
                   }
                   @if (d.pending) {
@@ -271,31 +271,79 @@
                 </button>
                 @if (d.inMonth) {
                   <ul class="month__rides">
-                    @for (r of d.rides; track r.id) {
-                      <li>
-                        <button
-                          type="button"
-                          class="month__ride cal__bar--{{ tone(r) }}"
-                          [class.cal__bar--selected]="selected().has(r.id)"
-                          [attr.title]="rideTitle(r)"
-                          (click)="barClick($event, r)"
-                          (contextmenu)="barMenu($event, r)">
-                          <span class="month__ride-line">
-                            <span class="month__ride-time">{{
-                              r.pickupLocal.slice(11, 16)
-                            }}</span>
-                            <span class="month__ride-text">{{
-                              r.partnerName ?? r.clientName
-                            }}</span>
-                          </span>
-                          <span class="month__ride-driver">
-                            <app-icon name="users" />
-                            <span class="month__ride-text">{{
-                              r.driverName ?? tx.notAssigned
-                            }}</span>
-                          </span>
-                        </button>
-                      </li>
+                    @for (g of d.groups; track g.shiftId ?? g.rides[0].id) {
+                      @if (g.shiftId; as shiftId) {
+                        <li class="month__shift">
+                          <button
+                            type="button"
+                            class="month__shift-head"
+                            [attr.title]="tx.editShift"
+                            (click)="openShift(shiftId)">
+                            <span class="month__ride-driver">
+                              <app-icon name="users" />
+                              <span class="month__ride-text">{{
+                                g.rides[0].driverName
+                              }}</span>
+                            </span>
+                            <span class="month__shift-meta"
+                              >{{ g.rides[0].vehiclePlate }}
+                              @if (g.rides[0].shiftStatus; as st) {
+                                · {{ shiftLabel[st] }}
+                              }
+                            </span>
+                          </button>
+                          <ul class="month__shift-rides">
+                            @for (r of g.rides; track r.id) {
+                              <li>
+                                <button
+                                  type="button"
+                                  class="month__ride cal__bar--{{ tone(r) }}"
+                                  [class.cal__bar--selected]="
+                                    selected().has(r.id)
+                                  "
+                                  [attr.title]="rideTitle(r)"
+                                  (click)="barClick($event, r)"
+                                  (contextmenu)="barMenu($event, r)">
+                                  <span class="month__ride-line">
+                                    <span class="month__ride-time">{{
+                                      r.pickupLocal.slice(11, 16)
+                                    }}</span>
+                                    <span class="month__ride-text">{{
+                                      r.partnerName ?? r.clientName
+                                    }}</span>
+                                  </span>
+                                </button>
+                              </li>
+                            }
+                          </ul>
+                        </li>
+                      } @else {
+                        @let r = g.rides[0];
+                        <li>
+                          <button
+                            type="button"
+                            class="month__ride cal__bar--{{ tone(r) }}"
+                            [class.cal__bar--selected]="selected().has(r.id)"
+                            [attr.title]="rideTitle(r)"
+                            (click)="barClick($event, r)"
+                            (contextmenu)="barMenu($event, r)">
+                            <span class="month__ride-line">
+                              <span class="month__ride-time">{{
+                                r.pickupLocal.slice(11, 16)
+                              }}</span>
+                              <span class="month__ride-text">{{
+                                r.partnerName ?? r.clientName
+                              }}</span>
+                            </span>
+                            <span class="month__ride-driver">
+                              <app-icon name="users" />
+                              <span class="month__ride-text">{{
+                                r.driverName ?? tx.notAssigned
+                              }}</span>
+                            </span>
+                          </button>
+                        </li>
+                      }
                     }
                   </ul>
                   @if (d.revenue) {
