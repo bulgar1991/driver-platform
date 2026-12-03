@@ -1,3 +1,5 @@
+// The "back soon" page of maintenance mode. Global, not in the component: src/site-status.js
+// draws the same card before the app has started, and the app's card then takes its place.
 .maintenance {
   @apply flex min-h-screen items-center justify-center bg-ink-950 px-4 py-16;
 
@@ -24,4 +26,9 @@
   &__link {
     @apply flex items-center gap-2 rounded-full border border-ink-600 px-4 py-2 text-sm text-ivory transition-colors hover:border-gold hover:text-gold;
   }
+}
+
+// The site under the early cover (src/site-status.js) stays hidden until the app takes over.
+html.site-closed app-root .public-layout {
+  display: none;
 }

@@ -57,7 +57,8 @@
               },
               "src/exit_iframe.html",
               "src/manifest.webmanifest",
-              "src/robots.txt"
+              "src/robots.txt",
+              "src/site-status.js"
             ],
             "styles": [
               "node_modules/primeicons/primeicons.css",

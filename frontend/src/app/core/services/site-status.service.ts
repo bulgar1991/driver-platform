@@ -7,7 +7,7 @@ import {
   PLATFORM_ID,
   signal,
 } from '@angular/core'
-import { Observable, tap } from 'rxjs'
+import { from, Observable, tap } from 'rxjs'
 import { SiteStatus } from '../models'
 import { API_BASE_URL } from '../tokens/api-base-url.token'
 
@@ -23,19 +23,31 @@ export class SiteStatusService {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID))
   private readonly status = signal<SiteStatus | null>(null)
 
+  /** The API has answered (until then the site counts as open). */
+  readonly known = computed(() => this.status() !== null)
   readonly maintenance = computed(() => this.status()?.maintenance ?? false)
   readonly maintenanceSince = computed(
     () => this.status()?.maintenanceSince ?? null
   )
 
-  /** Once per visit, in the browser; if the API is down the site stays open. */
+  /**
+   * Once per visit, in the browser; if the API is down the site stays open. The answer usually
+   * comes from src/site-status.js, which asked before the app started.
+   */
   load(): void {
     if (!this.browser) {
       return
     }
-    this.http.get<SiteStatus>(`${this.apiUrl}/site-status`).subscribe({
-      next: s => this.status.set(s),
-      error: () => undefined,
+    const early = (window as { __siteStatus?: Promise<SiteStatus | null> })
+      .__siteStatus
+    const request = early
+      ? from(early)
+      : this.http.get<SiteStatus>(`${this.apiUrl}/site-status`)
+    request.subscribe({
+      next: s =>
+        this.status.set(s ?? { maintenance: false, maintenanceSince: null }),
+      error: () =>
+        this.status.set({ maintenance: false, maintenanceSince: null }),
     })
   }
 
