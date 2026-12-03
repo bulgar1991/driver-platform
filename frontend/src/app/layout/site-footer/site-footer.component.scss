@@ -76,6 +76,10 @@
     @apply text-xs text-ivory-400;
   }
 
+  &__credit {
+    @apply text-ivory-300 transition-colors hover:text-gold;
+  }
+
   &__links {
     @apply flex gap-5;
   }

@@ -72,8 +72,18 @@
   </div>
 
   <div class="site-footer__bottom">
-    <p class="site-footer__text" i18n
-      >© {{ year }} {{ brandName }} · Private Driver Services</p
+    <p class="site-footer__text"
+      ><ng-container i18n
+        >© {{ year }} {{ brandName }} · Private Driver Services</ng-container
+      >
+      ·
+      <ng-container i18n>Developed by</ng-container>&ngsp;<a
+        class="site-footer__credit"
+        href="https://cbl-tech.com/"
+        target="_blank"
+        rel="noopener"
+        >CBL Tech</a
+      ></p
     >
     <app-language-switch class="site-footer__languages" />
     <nav class="site-footer__links" i18n-aria-label aria-label="Legal">
