@@ -120,6 +120,7 @@ export const routes: Routes = [
           import('./features/my-booking/my-booking.component').then(
             m => m.MyBookingComponent
           ),
+        data: { openInMaintenance: true },
       },
       {
         path: 'privacy',
@@ -157,6 +158,7 @@ export const routes: Routes = [
           import('./features/review/review.component').then(
             m => m.ReviewComponent
           ),
+        data: { openInMaintenance: true },
       },
       {
         // Development stand-in for Stripe's payment page.
@@ -166,6 +168,7 @@ export const routes: Routes = [
           import('./features/dev-payment/dev-payment.component').then(
             m => m.DevPaymentComponent
           ),
+        data: { openInMaintenance: true },
       },
     ],
   },

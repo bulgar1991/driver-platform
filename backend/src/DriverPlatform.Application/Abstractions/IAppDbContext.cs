@@ -28,6 +28,7 @@ public interface IAppDbContext
     DbSet<DriverApplication> DriverApplications { get; }
     DbSet<Photo> Photos { get; }
     DbSet<SiteContent> SiteContents { get; }
+    DbSet<SiteSettings> SiteSettings { get; }
     DbSet<PageVisit> PageVisits { get; }
     DbSet<AttendanceType> AttendanceTypes { get; }
     DbSet<AttendanceEntry> AttendanceEntries { get; }

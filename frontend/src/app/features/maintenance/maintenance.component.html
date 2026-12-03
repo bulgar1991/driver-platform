@@ -1,0 +1,36 @@
+<main class="maintenance">
+  <div class="maintenance__card">
+    <app-logo size="lg" />
+    <span class="maintenance__line" aria-hidden="true"></span>
+    <p class="eyebrow"><ng-container i18n>Maintenance</ng-container></p>
+    <h1 class="maintenance__title">{{
+      content.text('maintenance.title', text.title)
+    }}</h1>
+    <p class="maintenance__message">{{
+      content.text('maintenance.message', text.message)
+    }}</p>
+    @if (contact.phone || contact.whatsapp || contact.email) {
+      <div class="maintenance__contact">
+        @if (contact.phone) {
+          <a class="maintenance__link" [href]="'tel:' + contact.phone"
+            ><app-icon name="phone" /> {{ contact.phone }}</a
+          >
+        }
+        @if (contact.whatsapp) {
+          <a
+            class="maintenance__link"
+            [href]="contact.whatsapp"
+            target="_blank"
+            rel="noopener"
+            ><app-icon name="chat" /> WhatsApp</a
+          >
+        }
+        @if (contact.email) {
+          <a class="maintenance__link" [href]="'mailto:' + contact.email"
+            ><app-icon name="mail" /> {{ contact.email }}</a
+          >
+        }
+      </div>
+    }
+  </div>
+</main>

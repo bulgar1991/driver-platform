@@ -10,7 +10,9 @@ import {
 import { FormsModule } from '@angular/forms'
 import { MatFormField, MatLabel } from '@angular/material/form-field'
 import { MatInput } from '@angular/material/input'
-import { finalize } from 'rxjs'
+import { MatSlideToggle } from '@angular/material/slide-toggle'
+import { DatePipe } from '@angular/common'
+import { filter, finalize, of, switchMap } from 'rxjs'
 import {
   ContentText,
   ImageAsset,
@@ -18,6 +20,8 @@ import {
   VehicleClassNames,
 } from '@/core/models'
 import { AdminContentService } from '@/core/services/admin-content.service'
+import { SiteStatusService } from '@/core/services/site-status.service'
+import { DialogService } from '@/shared/components/dialog'
 import { ToastService } from '@/core/services/toast.service'
 import { IMAGE_TYPES, imageUploadError } from '@/core/utils/image-upload'
 import { problemMessage } from '@/core/utils/problem'
@@ -47,6 +51,8 @@ const EMPTY: ContentText = { en: null, it: null, de: null, fr: null }
   selector: 'app-content',
   imports: [
     FormsModule,
+    DatePipe,
+    MatSlideToggle,
     MatFormField,
     MatLabel,
     MatInput,
@@ -61,6 +67,10 @@ const EMPTY: ContentText = { en: null, it: null, de: null, fr: null }
 export class ContentComponent implements OnInit {
   private readonly api = inject(AdminContentService)
   private readonly toast = inject(ToastService)
+  private readonly dialog = inject(DialogService)
+  protected readonly siteStatus = inject(SiteStatusService)
+  /** The maintenance switch is being saved. */
+  protected readonly switching = signal(false)
 
   private readonly vehicleClasses = inject(VehicleClassService)
   /**
@@ -114,6 +124,43 @@ export class ContentComponent implements OnInit {
       .subscribe({
         next: content => this.load(content),
         error: err => this.error.set(problemMessage(err)),
+      })
+  }
+
+  /**
+   * Maintenance mode: visitors see the "back soon" page and cannot book; switching it on asks
+   * first. The toggle shows the saved state until the server answers.
+   */
+  protected setMaintenance(on: boolean, toggle: MatSlideToggle): void {
+    toggle.checked = this.siteStatus.maintenance()
+    const confirmed = on
+      ? this.dialog.confirm({
+          title: $localize`Switch on maintenance mode?`,
+          message: $localize`Visitors will see the “back soon” page and cannot book online until you switch it off. The panel, the drivers' links and the partner API keep working.`,
+          confirm: $localize`Switch on`,
+          danger: true,
+        })
+      : of(true)
+    confirmed
+      .pipe(
+        filter(Boolean),
+        switchMap(() => {
+          this.switching.set(true)
+          return this.siteStatus
+            .setMaintenance(on)
+            .pipe(finalize(() => this.switching.set(false)))
+        })
+      )
+      .subscribe({
+        next: s => {
+          toggle.checked = s.maintenance
+          this.toast.success(
+            s.maintenance
+              ? $localize`Maintenance mode is on: visitors see the “back soon” page.`
+              : $localize`Maintenance mode is off: the website is open again.`
+          )
+        },
+        error: err => this.toast.error(problemMessage(err)),
       })
   }
 

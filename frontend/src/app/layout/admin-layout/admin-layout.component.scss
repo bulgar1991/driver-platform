@@ -158,6 +158,14 @@
   &__content {
     @apply flex-1 p-4 sm:p-8;
   }
+
+  &__maintenance {
+    @apply mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-sm border border-danger/50 bg-danger/10 px-4 py-2 text-sm text-danger;
+
+    a {
+      @apply underline underline-offset-2 hover:text-ivory;
+    }
+  }
 }
 
 // The item being dragged lives in an overlay outside the sidebar.

@@ -1632,6 +1632,21 @@
     "6231831394559983732": "Da assegnare (questo mese)",
     "6669426836812965158": "Sovrapposizioni da risolvere",
     "5594220868776255506": "L'orario di una corsa è cambiato dopo l'assegnazione (per esempio da Booking.com) e ora un autista o un'auto è in due posti contemporaneamente. Apri il giorno e sposta una corsa su un altro autista o turno.",
-    "3961730698944018580": "Clicca un turno per vederne tutti i dettagli, inviarlo o cambiarne lo stato."
+    "3961730698944018580": "Clicca un turno per vederne tutti i dettagli, inviarlo o cambiarne lo stato.",
+    "5357445950608632086": "Modalità manutenzione",
+    "1907684787208890308": "Attiva dal",
+    "4880320777467835835": "I visitatori vedono la pagina “Torniamo presto” e non possono prenotare online. Da connesso vedi comunque tutto il sito.",
+    "7943501254048174211": "Quando è attiva, i visitatori vedono la pagina “Torniamo presto” e non possono prenotare online. Il pannello, i link degli autisti, i link delle prenotazioni dei clienti e l'API partner continuano a funzionare. I testi della pagina sono in “Pagina di manutenzione” qui sotto.",
+    "1139172210413174484": "Attivare la modalità manutenzione?",
+    "3728238732147735451": "I visitatori vedranno la pagina “Torniamo presto” e non potranno prenotare online finché non la disattivi. Il pannello, i link degli autisti e l'API partner continuano a funzionare.",
+    "8337069225172665731": "Attiva",
+    "3285827111068347104": "Modalità manutenzione attiva: i visitatori vedono la pagina “Torniamo presto”.",
+    "2917352753410142738": "Modalità manutenzione disattivata: il sito è di nuovo aperto.",
+    "2759800347977412913": "Pagina di manutenzione",
+    "8768294813679123206": "Torniamo presto",
+    "3665251050032272515": "Stiamo aggiornando il nostro sito. La prenotazione online riapre a breve. Per una corsa nel frattempo, ci contatti direttamente.",
+    "3465942650835858981": "Manutenzione",
+    "8465857419701976128": "Modalità manutenzione attiva: i visitatori vedono la pagina “Torniamo presto” e non possono prenotare online.",
+    "8667530491140084811": "Disattivala"
   }
 }

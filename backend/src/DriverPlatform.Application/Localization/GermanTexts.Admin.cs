@@ -171,6 +171,7 @@ internal sealed partial class GermanTexts
     public override string TwoFactorEmailBody(string firstName, string code, int minutes) =>
         $"Hallo {firstName},\n\nIhr Anmeldecode lautet {code}. Er gilt {minutes} Minuten.\n\nWenn Sie sich nicht anmelden wollten, ändern Sie Ihr Passwort: Jemand kennt es.";
     public override string ContentKeyInvalid => "Unbekannter Inhaltsschlüssel.";
+    public override string SiteInMaintenance => "Die Website wird gerade gewartet. Bitte versuchen Sie es in Kürze erneut oder kontaktieren Sie uns per Telefon oder E-Mail.";
     public override string ContentTooLong(int max) => $"Texte haben höchstens {max} Zeichen.";
     public override string TariffNotFound => "Tarif nicht gefunden.";
     public override string LastTariff => "Mindestens ein Tarif muss auf der Website bleiben.";

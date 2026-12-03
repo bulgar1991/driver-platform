@@ -50,6 +50,7 @@ public static class DependencyInjection
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IReviewService, ReviewService>();
         services.AddScoped<Content.ISiteContentService, Content.SiteContentService>();
+        services.AddScoped<Content.ISiteStatusService, Content.SiteStatusService>();
         services.AddScoped<IDriverPortalService, DriverPortalService>();
         services.AddScoped<IDriverApplicationService, DriverApplicationService>();
         services.AddSingleton<IPartnerKeys, PartnerKeys>();

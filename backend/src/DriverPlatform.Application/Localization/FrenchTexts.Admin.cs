@@ -171,6 +171,7 @@ internal sealed partial class FrenchTexts
     public override string TwoFactorEmailBody(string firstName, string code, int minutes) =>
         $"Bonjour {firstName},\n\nvotre code de connexion est {code}. Il est valable {minutes} minutes.\n\nSi vous n'avez pas essayé de vous connecter, changez votre mot de passe : quelqu'un le connaît.";
     public override string ContentKeyInvalid => "Clé de contenu inconnue.";
+    public override string SiteInMaintenance => "Le site est en maintenance. Veuillez réessayer dans un instant, ou contactez-nous par téléphone ou e-mail.";
     public override string ContentTooLong(int max) => $"Les textes font au plus {max} caractères.";
     public override string TariffNotFound => "Tarif introuvable.";
     public override string LastTariff => "Au moins un tarif doit rester sur le site.";

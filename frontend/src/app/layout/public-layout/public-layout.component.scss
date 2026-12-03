@@ -9,3 +9,12 @@
     overflow-x: clip;
   }
 }
+
+// Shown to signed-in staff only, over the fixed header.
+.public-layout__maintenance {
+  @apply fixed inset-x-0 bottom-0 z-[60] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-gold/60 bg-ink-950/95 px-4 py-2 text-center text-xs text-gold;
+
+  a {
+    @apply underline underline-offset-2 hover:text-ivory;
+  }
+}

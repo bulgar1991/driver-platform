@@ -34,6 +34,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, TimePro
     public DbSet<DriverApplication> DriverApplications => Set<DriverApplication>();
     public DbSet<Photo> Photos => Set<Photo>();
     public DbSet<SiteContent> SiteContents => Set<SiteContent>();
+    public DbSet<SiteSettings> SiteSettings => Set<SiteSettings>();
     public DbSet<PageVisit> PageVisits => Set<PageVisit>();
     public DbSet<AttendanceType> AttendanceTypes => Set<AttendanceType>();
     public DbSet<AttendanceEntry> AttendanceEntries => Set<AttendanceEntry>();

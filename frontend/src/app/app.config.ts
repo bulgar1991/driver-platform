@@ -25,6 +25,7 @@ import { languageInterceptor } from './core/interceptors/language.interceptor'
 import { serverApiInterceptor } from './core/interceptors/server-api.interceptor'
 import { AuthService } from './core/services/auth.service'
 import { SiteContentService } from './core/services/site-content.service'
+import { SiteStatusService } from './core/services/site-status.service'
 import { MagnusPreset } from './theme'
 import { provideClientHydration } from '@angular/platform-browser'
 
@@ -52,6 +53,8 @@ export const appConfig: ApplicationConfig = {
     ),
     // Texts and pictures changed in Admin → Website content; the page doesn't wait for them.
     provideAppInitializer(() => inject(SiteContentService).load()),
+    // Maintenance mode (Admin → Website content): visitors get the "back soon" page.
+    provideAppInitializer(() => inject(SiteStatusService).load()),
     providePrimeNG({
       theme: {
         preset: MagnusPreset,

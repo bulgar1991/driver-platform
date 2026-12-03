@@ -1,3 +1,4 @@
+using DriverPlatform.Api.Extensions;
 using DriverPlatform.Application.Content;
 using DriverPlatform.Application.Visitors;
 using DriverPlatform.Application.DriverPortal;
@@ -11,7 +12,8 @@ namespace DriverPlatform.Api.Controllers;
 [ApiController]
 [Route("api")]
 public sealed class SiteController(
-    IReviewService reviews, IDriverApplicationService applications, ISiteContentService content, IVisitorService visitors) : ControllerBase
+    IReviewService reviews, IDriverApplicationService applications, ISiteContentService content, IVisitorService visitors,
+    ISiteStatusService status) : ControllerBase
 {
     /// <summary>Texts and pictures changed in Admin → Website content (the rest is built into the site).</summary>
     [HttpGet("content")]
@@ -21,6 +23,15 @@ public sealed class SiteController(
         // Short, so an edit shows within a minute.
         Response.Headers.CacheControl = "public, max-age=60";
         return Ok(await content.GetAsync(cancellationToken));
+    }
+
+    /// <summary>Whether the site is in maintenance mode (Admin → Website content). Never cached.</summary>
+    [HttpGet("site-status")]
+    [EnableRateLimiting(RateLimitPolicies.Public)]
+    public async Task<ActionResult<SiteStatusDto>> Status(CancellationToken cancellationToken)
+    {
+        Response.Headers.CacheControl = "no-store";
+        return Ok(await status.GetAsync(cancellationToken));
     }
 
     [HttpGet("testimonials")]
@@ -44,6 +55,7 @@ public sealed class SiteController(
 
     [HttpPost("driver-applications")]
     [EnableRateLimiting(RateLimitPolicies.Form)]
+    [ClosedDuringMaintenance]
     public async Task<IActionResult> Apply(DriverApplicationRequest request, CancellationToken cancellationToken)
     {
         await applications.SubmitAsync(request, HttpContext.Connection.RemoteIpAddress?.ToString(), cancellationToken);

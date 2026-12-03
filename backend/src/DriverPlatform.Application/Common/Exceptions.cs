@@ -19,3 +19,6 @@ public sealed class ConflictException(string message, object? payload = null) : 
 {
     public object? Payload { get; } = payload;
 }
+
+/// <summary>The website is in maintenance mode: the API answers 503 with the message.</summary>
+public sealed class SiteClosedException(string message) : Exception(message);

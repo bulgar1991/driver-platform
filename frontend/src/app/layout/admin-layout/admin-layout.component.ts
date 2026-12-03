@@ -19,6 +19,7 @@ import { ToastService } from '@/core/services/toast.service'
 import { problemMessage } from '@/core/utils/problem'
 import { moveItem, orderMenu } from './menu-order'
 import { AuthService } from '@/core/services/auth.service'
+import { SiteStatusService } from '@/core/services/site-status.service'
 import { IconComponent } from '@/shared/components/icon/icon.component'
 import { LogoComponent } from '@/shared/components/logo/logo.component'
 import { StaffRole } from '@/core/models'
@@ -45,6 +46,9 @@ import { VehicleClassService } from '@/core/services/vehicle-class.service'
 })
 export class AdminLayoutComponent {
   private readonly auth = inject(AuthService)
+  /** Maintenance mode on: a reminder above every page of the panel. */
+  protected readonly siteStatus = inject(SiteStatusService)
+  protected readonly isAdmin = computed(() => this.auth.hasRole('Admin'))
 
   constructor() {
     // Tariff names for every page of the panel (cars, zones, bookings, shifts).

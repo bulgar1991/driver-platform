@@ -16,6 +16,7 @@ import {
   VEHICLE_TEXT,
   WELCOME,
 } from './home.content'
+import { MAINTENANCE_TEXT } from '@/features/maintenance/maintenance-texts'
 
 /**
  * What can be changed in Admin → Website content, with the site's built-in text or picture for
@@ -229,6 +230,20 @@ export const EDITABLE_SECTIONS: EditableSection[] = [
         fields: [
           text('testimonials.eyebrow', L.eyebrow, HEADINGS.testimonialsEyebrow),
           text('testimonials.title', L.title, HEADINGS.testimonialsTitle),
+        ],
+      },
+    ],
+  },
+  {
+    // The "back soon" page shown while maintenance mode is on.
+    id: 'maintenance',
+    title: $localize`:Website content section:Maintenance page`,
+    groups: [
+      {
+        title: L.heading,
+        fields: [
+          text('maintenance.title', L.title, MAINTENANCE_TEXT.title),
+          text('maintenance.message', L.text, MAINTENANCE_TEXT.message),
         ],
       },
     ],

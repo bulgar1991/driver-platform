@@ -18,3 +18,10 @@ export interface SiteContent {
   texts: Record<string, ContentText>
   images: Record<string, ContentImage>
 }
+
+/** Whether the public website is open (Admin → Website content → Maintenance mode). */
+export interface SiteStatus {
+  maintenance: boolean
+  /** When it was switched on; null while the site is open. */
+  maintenanceSince: string | null
+}

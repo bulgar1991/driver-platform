@@ -1632,6 +1632,21 @@
     "6231831394559983732": "À attribuer (ce mois-ci)",
     "6669426836812965158": "Conflits d'horaire à régler",
     "5594220868776255506": "L'heure d'une course a changé après son attribution (par exemple par Booking.com) et un chauffeur ou une voiture se trouve maintenant à deux endroits en même temps. Ouvrez la journée et passez une course à un autre chauffeur ou service.",
-    "3961730698944018580": "Cliquez sur un service pour voir tous ses détails, l'envoyer ou changer son statut."
+    "3961730698944018580": "Cliquez sur un service pour voir tous ses détails, l'envoyer ou changer son statut.",
+    "5357445950608632086": "Mode maintenance",
+    "1907684787208890308": "Activé depuis le",
+    "4880320777467835835": "Les visiteurs voient la page « Bientôt de retour » et ne peuvent pas réserver en ligne. Connecté, vous voyez toujours tout le site.",
+    "7943501254048174211": "Lorsqu'il est activé, les visiteurs voient la page « Bientôt de retour » et ne peuvent pas réserver en ligne. Le panneau, les liens des chauffeurs, les liens de réservation des clients et l'API partenaires continuent de fonctionner. Les textes de la page se trouvent sous « Page de maintenance » ci-dessous.",
+    "1139172210413174484": "Activer le mode maintenance ?",
+    "3728238732147735451": "Les visiteurs verront la page « Bientôt de retour » et ne pourront pas réserver en ligne tant que vous ne l'aurez pas désactivé. Le panneau, les liens des chauffeurs et l'API partenaires continuent de fonctionner.",
+    "8337069225172665731": "Activer",
+    "3285827111068347104": "Mode maintenance activé : les visiteurs voient la page « Bientôt de retour ».",
+    "2917352753410142738": "Mode maintenance désactivé : le site est de nouveau ouvert.",
+    "2759800347977412913": "Page de maintenance",
+    "8768294813679123206": "Nous revenons bientôt",
+    "3665251050032272515": "Nous mettons à jour notre site. La réservation en ligne rouvre très bientôt. Pour un trajet en attendant, contactez-nous directement.",
+    "3465942650835858981": "Maintenance",
+    "8465857419701976128": "Mode maintenance activé : les visiteurs voient la page « Bientôt de retour » et ne peuvent pas réserver en ligne.",
+    "8667530491140084811": "Le désactiver"
   }
 }

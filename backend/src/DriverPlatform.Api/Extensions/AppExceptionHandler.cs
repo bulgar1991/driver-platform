@@ -18,6 +18,7 @@ public sealed class AppExceptionHandler(IProblemDetailsService problemDetails) :
             },
             NotFoundException e => new ProblemDetails { Status = StatusCodes.Status404NotFound, Title = e.Message },
             InvalidWebhookException e => new ProblemDetails { Status = StatusCodes.Status400BadRequest, Title = e.Message },
+            SiteClosedException e => new ProblemDetails { Status = StatusCodes.Status503ServiceUnavailable, Title = e.Message },
             ConflictException e => new ProblemDetails
             {
                 Status = StatusCodes.Status409Conflict,

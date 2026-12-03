@@ -145,6 +145,18 @@
       </button>
     </header>
     <main class="admin-layout__content">
+      @if (siteStatus.maintenance()) {
+        <p class="admin-layout__maintenance" role="status">
+          <app-icon name="lock" />
+          <ng-container i18n
+            >Maintenance mode is on: visitors see the “back soon” page and
+            cannot book online.</ng-container
+          >
+          @if (isAdmin()) {
+            <a routerLink="/admin/content" i18n>Switch it off</a>
+          }
+        </p>
+      }
       <router-outlet />
     </main>
   </div>

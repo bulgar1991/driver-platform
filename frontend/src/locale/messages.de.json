@@ -1632,6 +1632,21 @@
     "6231831394559983732": "Zuzuweisen (dieser Monat)",
     "6669426836812965158": "Zeitkonflikte zu lösen",
     "5594220868776255506": "Die Zeit einer Fahrt hat sich nach der Zuweisung geändert (zum Beispiel durch Booking.com), und jetzt ist ein Fahrer oder Auto an zwei Orten gleichzeitig. Öffne den Tag und gib eine Fahrt einem anderen Fahrer oder einer anderen Schicht.",
-    "3961730698944018580": "Klicke auf eine Schicht, um alle Details zu sehen, sie zu senden oder ihren Status zu ändern."
+    "3961730698944018580": "Klicke auf eine Schicht, um alle Details zu sehen, sie zu senden oder ihren Status zu ändern.",
+    "5357445950608632086": "Wartungsmodus",
+    "1907684787208890308": "Aktiv seit",
+    "4880320777467835835": "Besucher sehen die Seite „Bald zurück“ und können nicht online buchen. Angemeldet siehst du weiterhin die ganze Website.",
+    "7943501254048174211": "Wenn er aktiv ist, sehen Besucher die Seite „Bald zurück“ und können nicht online buchen. Das Panel, die Links der Fahrer, die Buchungslinks der Kunden und die Partner-API funktionieren weiter. Die Texte der Seite stehen unten unter „Wartungsseite“.",
+    "1139172210413174484": "Wartungsmodus einschalten?",
+    "3728238732147735451": "Besucher sehen die Seite „Bald zurück“ und können nicht online buchen, bis du ihn ausschaltest. Das Panel, die Links der Fahrer und die Partner-API funktionieren weiter.",
+    "8337069225172665731": "Einschalten",
+    "3285827111068347104": "Wartungsmodus aktiv: Besucher sehen die Seite „Bald zurück“.",
+    "2917352753410142738": "Wartungsmodus aus: Die Website ist wieder geöffnet.",
+    "2759800347977412913": "Wartungsseite",
+    "8768294813679123206": "Wir sind bald zurück",
+    "3665251050032272515": "Wir aktualisieren gerade unsere Website. Die Online-Buchung ist in Kürze wieder möglich. Für eine Fahrt in der Zwischenzeit kontaktieren Sie uns bitte direkt.",
+    "3465942650835858981": "Wartung",
+    "8465857419701976128": "Wartungsmodus aktiv: Besucher sehen die Seite „Bald zurück“ und können nicht online buchen.",
+    "8667530491140084811": "Ausschalten"
   }
 }

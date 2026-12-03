@@ -1,8 +1,21 @@
-<div class="public-layout">
-  <app-site-header />
-  <main class="public-layout__main">
-    <router-outlet />
-  </main>
-  <app-site-footer />
-  <app-cookie-banner />
-</div>
+@if (closed()) {
+  <app-maintenance />
+} @else {
+  <div class="public-layout">
+    @if (staffPreview()) {
+      <p class="public-layout__maintenance" role="status">
+        <ng-container i18n
+          >Maintenance mode is on: visitors see the “back soon”
+          page.</ng-container
+        >
+        <a routerLink="/admin/content" i18n>Website content</a>
+      </p>
+    }
+    <app-site-header />
+    <main class="public-layout__main">
+      <router-outlet />
+    </main>
+    <app-site-footer />
+    <app-cookie-banner />
+  </div>
+}

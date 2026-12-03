@@ -10,8 +10,13 @@ namespace DriverPlatform.Api.Controllers.Admin;
 [ApiController]
 [Route("api/admin/content")]
 [Authorize(Policy = Policies.Admin)]
-public sealed class ContentController(ISiteContentService content) : ControllerBase
+public sealed class ContentController(ISiteContentService content, ISiteStatusService status) : ControllerBase
 {
+    /// <summary>Maintenance mode: visitors see a "back soon" page and cannot book.</summary>
+    [HttpPut("maintenance")]
+    public async Task<ActionResult<SiteStatusDto>> SetMaintenance(SetMaintenanceRequest request, CancellationToken cancellationToken) =>
+        Ok(await status.SetMaintenanceAsync(request.Maintenance, cancellationToken));
+
     [HttpGet]
     public async Task<ActionResult<SiteContentDto>> Get(CancellationToken cancellationToken) =>
         Ok(await content.GetAsync(cancellationToken));

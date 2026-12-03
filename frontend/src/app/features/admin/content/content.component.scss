@@ -85,3 +85,20 @@
     @apply text-sm text-ivory-400;
   }
 }
+
+// The maintenance switch, above the texts.
+.content__maintenance {
+  @apply flex flex-col gap-4 rounded-sm border border-ink-600 bg-ink-900 p-5 sm:flex-row sm:items-center sm:justify-between;
+
+  &--on {
+    @apply border-danger/60 bg-danger/10;
+  }
+}
+
+.content__maintenance-text {
+  @apply flex max-w-3xl flex-col gap-1;
+}
+
+.content__maintenance-state {
+  @apply text-sm text-danger;
+}

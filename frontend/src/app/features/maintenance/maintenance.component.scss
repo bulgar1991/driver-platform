@@ -1,0 +1,27 @@
+.maintenance {
+  @apply flex min-h-screen items-center justify-center bg-ink-950 px-4 py-16;
+
+  &__card {
+    @apply flex w-full max-w-xl flex-col items-center gap-4 rounded-sm border border-ink-700 bg-ink-900/80 px-6 py-12 text-center sm:px-12;
+  }
+
+  &__line {
+    @apply my-2 h-px w-16 bg-gold/60;
+  }
+
+  &__title {
+    @apply font-display text-3xl text-ivory sm:text-4xl;
+  }
+
+  &__message {
+    @apply max-w-md whitespace-pre-line text-sm leading-relaxed text-ivory-300 sm:text-base;
+  }
+
+  &__contact {
+    @apply mt-4 flex flex-wrap justify-center gap-3;
+  }
+
+  &__link {
+    @apply flex items-center gap-2 rounded-full border border-ink-600 px-4 py-2 text-sm text-ivory transition-colors hover:border-gold hover:text-gold;
+  }
+}
