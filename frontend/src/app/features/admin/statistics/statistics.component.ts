@@ -19,7 +19,7 @@ import {
   VehicleCategory,
 } from '@/core/models'
 import { AdminStatisticsService } from '@/core/services/admin-statistics.service'
-import { CUSTOM_CLASS_NAMES } from '@/core/services/vehicle-class.service'
+import { ADMIN_TEXT } from '@/features/admin/admin-texts'
 import { downloadXlsx } from '@/core/utils/xlsx'
 import { todayInOffice } from '@/core/utils/local-time'
 import { problemMessage } from '@/core/utils/problem'
@@ -324,8 +324,9 @@ export class StatisticsComponent implements OnInit {
     }
   }
 
+  /** The class's name as in Vehicles and Pricing (Standard, Business, VIP, Bus or the name set). */
   protected categoryLabel(s: StatisticsShare): string {
-    return CUSTOM_CLASS_NAMES[s.key as VehicleCategory] ?? s.key
+    return ADMIN_TEXT.categories[s.key as VehicleCategory]
   }
 
   /** Search for the rides behind a row of the drivers or vehicles table. */
