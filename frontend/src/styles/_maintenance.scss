@@ -30,3 +30,9 @@
   }
 }
 
+
+// On the maintenance page the body has no background either: the page colour comes from <html>,
+// which always paints the whole window, so no part of it can show another colour.
+body:has(.maintenance) {
+  background: none;
+}
