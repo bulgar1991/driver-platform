@@ -2,7 +2,8 @@
 // the standalone page the web server serves (scripts/maintenance-page.mjs) uses the site's
 // stylesheet without the app's scripts.
 .maintenance {
-  @apply flex min-h-screen items-center justify-center bg-ink-950 px-4 py-16;
+  // No background of its own: the page's (body) shows everywhere, so there is no seam where it ends.
+  @apply flex min-h-dvh items-center justify-center px-4 py-16;
 
   &__card {
     @apply flex w-full max-w-xl flex-col items-center gap-4 rounded-sm border border-ink-700 bg-ink-900/80 px-6 py-12 text-center sm:px-12;
