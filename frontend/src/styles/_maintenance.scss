@@ -6,7 +6,7 @@
   @apply flex min-h-dvh items-center justify-center px-4 py-16;
 
   &__card {
-    @apply flex w-full max-w-xl flex-col items-center gap-4 rounded-sm border border-ink-700 bg-ink-900/80 px-6 py-12 text-center sm:px-12;
+    @apply flex w-full max-w-xl flex-col items-center gap-4 rounded-sm border border-ink-700 px-6 py-12 text-center sm:px-12;
   }
 
   &__line {
@@ -31,8 +31,9 @@
 }
 
 
-// On the maintenance page the body has no background either: the page colour comes from <html>,
-// which always paints the whole window, so no part of it can show another colour.
+// On the maintenance page the whole window is black (#000): <html> and <body> alike, so no part of
+// it can show another colour.
+html:has(.maintenance),
 body:has(.maintenance) {
-  background: none;
+  background: #000;
 }
