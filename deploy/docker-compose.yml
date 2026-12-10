@@ -27,6 +27,8 @@ services:
     volumes:
       - caddy_data:/data
       - caddy_config:/config
+      # Maintenance mode's flag file, kept by the API (read only here).
+      - site_flags:/flags:ro
     depends_on:
       - api
     networks: [edge]
@@ -83,8 +85,11 @@ services:
       Company__Phone: ${COMPANY_PHONE}
       # Admin → Visitors: DB-IP's free IP location file, refreshed monthly, kept across deploys.
       Visitors__GeoIpPath: /app/geoip/dbip-city-lite.mmdb
+      # Maintenance mode: the flag file Caddy checks (shared volume).
+      Site__MaintenanceFlagFile: /app/flags/maintenance
     volumes:
       - geoip:/app/geoip
+      - site_flags:/app/flags
     depends_on:
       db:
         condition: service_healthy
@@ -137,6 +142,7 @@ networks:
 
 volumes:
   geoip:
+  site_flags:
   db_data:
   caddy_data:
   caddy_config:

@@ -28,6 +28,40 @@
 		reverse_proxy api:8080
 	}
 
+	# Maintenance mode (Admin → Website content): while the API keeps the flag file on the shared
+	# volume, visitors asking for a page get the separate "back soon" page in its language (503, so
+	# search engines come back later), never the site. Files (scripts, styles, images), the panel,
+	# sign-in and the personal links (driver, client booking, review) stay open, and so does the
+	# whole site for a browser signed in to the panel (md_staff cookie, set by the app).
+	@maintenance {
+		file {
+			root /flags
+			try_files /maintenance
+		}
+		not path_regexp \.[A-Za-z0-9]+$
+		not path_regexp ^(/(it|en|de|fr))?/(api|login|admin|driver|my-booking|review|dev|maintenance)(/|$)
+		not header_regexp Cookie (^|;\s*)md_staff=1(;|$)
+	}
+	handle @maintenance {
+		root * /srv
+		header Cache-Control "no-store"
+		header Retry-After "600"
+		header X-Robots-Tag "noindex"
+		@language path_regexp language ^/(it|en|de|fr)(/|$)
+		handle @language {
+			rewrite * /{re.language.1}/maintenance/index.html
+			file_server {
+				status 503
+			}
+		}
+		handle {
+			rewrite * /maintenance/index.html
+			file_server {
+				status 503
+			}
+		}
+	}
+
 	handle {
 		root * /srv
 		# Hashed bundles never change; images and fonts change rarely; pages must always be fresh.

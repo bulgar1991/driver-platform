@@ -60,6 +60,15 @@ public static class DependencyInjection
             services.AddHostedService<HousekeepingWorker>();
         }
 
+        // Maintenance mode: a flag file Caddy checks, so visitors get the separate "back soon" page.
+        var maintenanceFlagFile = configuration["Site:MaintenanceFlagFile"];
+        services.AddSingleton<IMaintenanceFlag>(sp => new Site.MaintenanceFlagFile(
+            maintenanceFlagFile, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<Site.MaintenanceFlagFile>>()));
+        if (!string.IsNullOrWhiteSpace(maintenanceFlagFile))
+        {
+            services.AddHostedService<Site.MaintenanceFlagSync>();
+        }
+
         // Admin → Visitors: own statistics, IP places from DB-IP's offline file.
         var visitorOptions = configuration.GetSection(Visitors.VisitorOptions.SectionName).Get<Visitors.VisitorOptions>() ?? new();
         services.AddSingleton(visitorOptions);

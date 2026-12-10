@@ -15,6 +15,7 @@ export const serverRoutes: ServerRoute[] = [
     'partners',
     'privacy',
     'terms',
+    'maintenance',
   ].map(
     path => ({ path, renderMode: RenderMode.Prerender }) satisfies ServerRoute
   ),

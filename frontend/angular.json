@@ -58,7 +58,7 @@
               "src/exit_iframe.html",
               "src/manifest.webmanifest",
               "src/robots.txt",
-              "src/site-status.js"
+              "src/maintenance-page.js"
             ],
             "styles": [
               "node_modules/primeicons/primeicons.css",

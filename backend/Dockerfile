@@ -19,6 +19,8 @@ WORKDIR /app
 COPY --from=build /app ./
 # The IP location file (Admin → Visitors) is downloaded here, into a volume the app user can write.
 RUN mkdir -p /app/geoip && chown "$APP_UID" /app/geoip
+# Maintenance mode's flag file for the web server, in a volume both share.
+RUN mkdir -p /app/flags && chown "$APP_UID" /app/flags
 ENV ASPNETCORE_URLS=http://+:8080 \
     ASPNETCORE_ENVIRONMENT=Production \
     DOTNET_gcServer=0

@@ -23,12 +23,16 @@ const { routes } = JSON.parse(
   readFileSync('dist/frontend/prerendered-routes.json', 'utf8')
 )
 const pages = new Set(
-  Object.keys(routes).map(route => {
-    const language = LANGUAGES.find(
-      l => l.prefix && (route === l.prefix || route.startsWith(`${l.prefix}/`))
-    )
-    return (language ? route.slice(language.prefix.length) : route) || '/'
-  })
+  Object.keys(routes)
+    // The maintenance page is never indexed.
+    .filter(route => !/(^|\/)maintenance$/.test(route))
+    .map(route => {
+      const language = LANGUAGES.find(
+        l =>
+          l.prefix && (route === l.prefix || route.startsWith(`${l.prefix}/`))
+      )
+      return (language ? route.slice(language.prefix.length) : route) || '/'
+    })
 )
 const url = (prefix, page) => `${site}${prefix}${page === '/' ? '/' : page}`
 const today = new Date().toISOString().slice(0, 10)

@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  OnInit,
-  PLATFORM_ID,
-} from '@angular/core'
-import { DOCUMENT, isPlatformBrowser } from '@angular/common'
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
 import { BRAND } from '@/core/brand'
 import { SiteContentService } from '@/core/services/site-content.service'
 import { IconComponent } from '@/shared/components/icon/icon.component'
@@ -13,8 +6,10 @@ import { LogoComponent } from '@/shared/components/logo/logo.component'
 import { MAINTENANCE_TEXT } from './maintenance-texts'
 
 /**
- * What visitors see while the site is in maintenance mode. Styles in styles/_maintenance.scss,
- * shared with the cover src/site-status.js draws before the app starts; this card replaces it.
+ * What visitors see while the site is in maintenance mode: a page of its own, without the site's
+ * header and footer. On the server it is prerendered at /maintenance and served by the web server
+ * in place of every public page (scripts/maintenance-page.mjs, deploy/Caddyfile); in the app the
+ * public layout shows it instead of the site. Styles in styles/_maintenance.scss.
  */
 @Component({
   selector: 'app-maintenance',
@@ -22,15 +17,8 @@ import { MAINTENANCE_TEXT } from './maintenance-texts'
   templateUrl: './maintenance.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MaintenanceComponent implements OnInit {
-  private readonly document = inject(DOCUMENT)
-  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID))
+export class MaintenanceComponent {
   protected readonly content = inject(SiteContentService)
   protected readonly text = MAINTENANCE_TEXT
   protected readonly contact = BRAND.contact
-
-  ngOnInit(): void {
-    if (this.browser)
-      this.document.getElementById('maintenance-cover')?.remove()
-  }
 }

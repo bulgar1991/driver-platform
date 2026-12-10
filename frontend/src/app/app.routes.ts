@@ -7,6 +7,7 @@ import { passwordChangeGuard } from './core/guards/password-change.guard'
 import { PublicLayoutComponent } from './layout/public-layout/public-layout.component'
 import { BRAND } from '@/core/brand'
 import { AREA_IN } from '@/core/area'
+import { MAINTENANCE_TEXT } from './features/maintenance/maintenance-texts'
 
 /** Route data for SeoService. Routes without it are marked noindex (panel, personal links…). */
 const seo = (
@@ -171,6 +172,16 @@ export const routes: Routes = [
         data: { openInMaintenance: true },
       },
     ],
+  },
+  {
+    // Maintenance mode's "back soon" page on its own, outside the site's layout. Prerendered; the
+    // web server answers visitors with it while the site is closed (scripts/maintenance-page.mjs).
+    path: 'maintenance',
+    title: `${MAINTENANCE_TEXT.title} · ${BRAND.name}`,
+    loadComponent: () =>
+      import('./features/maintenance/maintenance.component').then(
+        m => m.MaintenanceComponent
+      ),
   },
   {
     path: 'login',

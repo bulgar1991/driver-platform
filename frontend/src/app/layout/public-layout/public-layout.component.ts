@@ -2,8 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DOCUMENT,
-  effect,
   inject,
 } from '@angular/core'
 import { toSignal } from '@angular/core/rxjs-interop'
@@ -64,15 +62,6 @@ export class PublicLayoutComponent {
   )
 
   constructor() {
-    // The early cover (src/site-status.js) hides the site before the app starts; from here
-    // on the app decides: it shows its own card (which removes the cover) or the site.
-    const document = inject(DOCUMENT)
-    effect(() => {
-      if (!this.status.known()) return
-      const closed = this.closed()
-      document.documentElement.classList.toggle('site-closed', closed)
-      if (!closed) document.getElementById('maintenance-cover')?.remove()
-    })
     // Google Tag Manager on the public pages, when this site has a container (GTM_ID).
     inject(ConsentService).start()
     // Our own visitor statistics (Admin → Visitors).

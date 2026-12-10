@@ -7,7 +7,7 @@ import {
   PLATFORM_ID,
   signal,
 } from '@angular/core'
-import { from, Observable, tap } from 'rxjs'
+import { Observable, tap } from 'rxjs'
 import { SiteStatus } from '../models'
 import { API_BASE_URL } from '../tokens/api-base-url.token'
 
@@ -31,19 +31,15 @@ export class SiteStatusService {
   )
 
   /**
-   * Once per visit, in the browser; if the API is down the site stays open. The answer usually
-   * comes from src/site-status.js, which asked before the app started.
+   * Once per visit, in the browser; if the API is down the site stays open. On the server visitors
+   * get the separate maintenance page before the app starts (deploy/Caddyfile); this covers the rest
+   * (development, a visitor who moves on from a personal link).
    */
   load(): void {
     if (!this.browser) {
       return
     }
-    const early = (window as { __siteStatus?: Promise<SiteStatus | null> })
-      .__siteStatus
-    const request = early
-      ? from(early)
-      : this.http.get<SiteStatus>(`${this.apiUrl}/site-status`)
-    request.subscribe({
+    this.http.get<SiteStatus>(`${this.apiUrl}/site-status`).subscribe({
       next: s =>
         this.status.set(s ?? { maintenance: false, maintenanceSince: null }),
       error: () =>

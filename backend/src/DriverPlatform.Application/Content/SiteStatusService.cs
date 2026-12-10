@@ -20,7 +20,8 @@ public interface ISiteStatusService
 }
 
 /// <summary>Maintenance mode: switched on and off in Admin → Website content.</summary>
-public sealed class SiteStatusService(IAppDbContext db, IAuditLogger audit, TimeProvider clock) : ISiteStatusService
+public sealed class SiteStatusService(IAppDbContext db, IAuditLogger audit, TimeProvider clock, IMaintenanceFlag flag)
+    : ISiteStatusService
 {
     public async Task<SiteStatusDto> GetAsync(CancellationToken cancellationToken)
     {
@@ -43,6 +44,7 @@ public sealed class SiteStatusService(IAppDbContext db, IAuditLogger audit, Time
             audit.Log(on ? "site.maintenance_on" : "site.maintenance_off", nameof(SiteSettings), row.Id.ToString());
             await db.SaveChangesAsync(cancellationToken);
         }
+        flag.Set(on);
         return ToDto(row);
     }
 
