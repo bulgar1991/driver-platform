@@ -9,6 +9,7 @@
     <p class="maintenance__message">{{
       content.text('maintenance.message', text.message)
     }}</p>
+    <span class="maintenance__dots" aria-hidden="true"><span></span><span></span><span></span></span>
     @if (contact.phone || contact.whatsapp || contact.email) {
       <div class="maintenance__contact">
         @if (contact.phone) {

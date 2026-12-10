@@ -1,16 +1,74 @@
 // The "back soon" page of maintenance mode (MaintenanceComponent). Global, not in the component:
 // the standalone page the web server serves (scripts/maintenance-page.mjs) uses the site's
 // stylesheet without the app's scripts.
+//
+// Effects are CSS only and animate transform/opacity alone, so the browser runs them on the GPU
+// without repainting the page: two soft gold glows drift behind the text, the content rises in one
+// after another, a light runs along the gold line and three dots pulse ("working on it").
+// Visitors who ask for reduced motion get the same page standing still.
 .maintenance {
-  // No background of its own: the page's (body) shows everywhere, so there is no seam where it ends.
-  @apply flex min-h-dvh items-center justify-center px-4 py-16;
+  // No background of its own: the page's (black) shows everywhere, so there is no seam.
+  @apply relative flex min-h-dvh items-center justify-center overflow-hidden px-4 py-16;
+  isolation: isolate;
+
+  // The glows: large radial gradients (no blur filter), only moved and scaled.
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    width: 70vmax;
+    height: 70vmax;
+    border-radius: 50%;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  &::before {
+    top: -30vmax;
+    left: -20vmax;
+    background: radial-gradient(closest-side, rgb(201 164 92 / 0.16), transparent);
+    animation: maintenance-drift-a 22s ease-in-out infinite alternate;
+  }
+
+  &::after {
+    right: -25vmax;
+    bottom: -35vmax;
+    background: radial-gradient(closest-side, rgb(201 164 92 / 0.1), transparent);
+    animation: maintenance-drift-b 28s ease-in-out infinite alternate;
+  }
 
   &__card {
     @apply flex w-full max-w-xl flex-col items-center gap-4 px-6 py-12 text-center sm:px-12;
+
+    // Content rises in one after another.
+    > * {
+      animation: maintenance-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @for $i from 1 through 7 {
+      > :nth-child(#{$i}) {
+        animation-delay: #{0.1 + ($i - 1) * 0.12}s;
+      }
+    }
   }
 
   &__line {
-    @apply my-2 h-px w-16 bg-gold/60;
+    @apply relative my-2 h-px w-16 overflow-hidden bg-gold/60;
+
+    // The line opens from the middle, then a light runs along it every few seconds.
+    .maintenance__card > & {
+      animation: maintenance-open 1s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgb(245 241 232 / 0.9), transparent);
+      transform: translateX(-100%);
+      animation: maintenance-sweep 3.6s ease-in-out 1.4s infinite;
+    }
   }
 
   &__title {
@@ -19,6 +77,23 @@
 
   &__message {
     @apply max-w-md whitespace-pre-line text-sm leading-relaxed text-ivory-300 sm:text-base;
+  }
+
+  &__dots {
+    @apply mt-2 flex gap-2;
+
+    > span {
+      @apply block h-1.5 w-1.5 rounded-full bg-gold;
+      animation: maintenance-pulse 1.4s ease-in-out infinite;
+    }
+
+    > span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    > span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
   }
 
   &__contact {
@@ -30,6 +105,85 @@
   }
 }
 
+@keyframes maintenance-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes maintenance-open {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes maintenance-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  45%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes maintenance-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes maintenance-drift-a {
+  from {
+    opacity: 0.7;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(12vmax, 10vmax, 0) scale(1.15);
+  }
+}
+
+@keyframes maintenance-drift-b {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1.1);
+  }
+  to {
+    opacity: 0.6;
+    transform: translate3d(-14vmax, -8vmax, 0) scale(0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .maintenance::before,
+  .maintenance::after,
+  .maintenance__card > *,
+  .maintenance__line::after,
+  .maintenance__dots > span {
+    animation: none;
+  }
+
+  .maintenance__dots > span {
+    opacity: 0.6;
+  }
+}
 
 // On the maintenance page the whole window is black (#000): <html> and <body> alike, so no part of
 // it can show another colour.
